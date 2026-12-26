@@ -1,6 +1,6 @@
 # SPEC 01 — Home feed estático (plantilla Sala Soles)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** —
 > **Fecha:** 2026-12-26
 > **Objetivo:** Recrear la plantilla `references/pantallas/feed.dc.html` como la ruta `/` de OpenDayCare, con estilo visual idéntico, datos mock estáticos y comportamiento responsive con menú hamburguesa.
@@ -92,15 +92,24 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Al abrir `/` se muestra el feed con sidebar, encabezado (“GUARDERÍA · SALA SOLES”, “Buenas, Caro”, “12 niños · martes 17 jun”), composer “Compartí un momento…”, separador “PUBLICADO HOY” y las 3 publicaciones del mockup (tipo `achievement`/LOGRO, tipo `activity`/ACTIVIDAD con foto, tipo `announcement`/ANUNCIO).
-- [ ] El estilo visual coincide con `references/pantallas/feed.dc.html`: paleta cálida, tipografías Fredoka/Nunito, radios, bordes, sombras, badges e íconos SVG equivalentes.
-- [ ] `app/layout.tsx` usa Fredoka y Nunito (no Geist), `lang="es"` y metadata de OpenDayCare.
-- [ ] En viewport `>= 1024px` la distribución es idéntica al mockup (sidebar izquierda fija 248px + contenido principal con max-width 760px).
-- [ ] En viewport `< 1024px` aparece una barra superior con logo y botón hamburguesa; al pulsarlo se abre la sidebar como drawer lateral izquierdo con overlay; al cerrar/overlay se oculta.
-- [ ] Los enlaces navegan a las rutas placeholder definidas (`/`, `/publicaciones/nueva`, `/ninos`, `/avisos`, `/mi-cuenta`, `/login`, `/publicaciones/1`, `/publicaciones/1/foto`) y no quedan links `.dc.html`.
-- [ ] La data del feed proviene de `app/_data_mock.ts` (no hardcodeada directamente en el JSX de la página).
-- [ ] No se agregó autenticación, base de datos ni páginas destino nuevas.
-- [ ] `npm run lint` y `npx tsc --noEmit` pasan sin errores.
+- [x] Al abrir `/` se muestra el feed con sidebar, encabezado (“GUARDERÍA · SALA SOLES”, “Buenas, Caro”, “12 niños · martes 17 jun”), composer “Compartí un momento…”, separador “PUBLICADO HOY” y las 3 publicaciones del mockup (tipo `achievement`/LOGRO, tipo `activity`/ACTIVIDAD con foto, tipo `announcement`/ANUNCIO).
+  > ✅ Verificado (Playwright MCP, http://localhost:3000): snapshot DOM confirma sidebar con logo/nav/usuario, encabezado con roomLabel/greeting/summary, composer con href="/publicaciones/nueva", separador "PUBLICADO HOY", y 3 posts: achievement→LOGRO, activity→ACTIVIDAD con foto→/publicaciones/1/foto, announcement→ANUNCIO. Screenshot: .playwright-mcp\verify-desktop-feed.png; snapshot: .playwright-mcp\page-2026-12-26T12-34-44-020Z.yml
+- [x] El estilo visual coincide con `references/pantallas/feed.dc.html`: paleta cálida, tipografías Fredoka/Nunito, radios, bordes, sombras, badges e íconos SVG equivalentes.
+  > ✅ Verificado: código inspeccionado usa Tailwind con valores del mockup (bg-[#F6ECDF], text-[#3F362E], border-[#ECE0D0], radios rounded-[20px]/rounded-[12px]/rounded-full, sombras shadow-\*, badges por tipo con colores LOGRO/ACTIVIDAD/ANUNCIO, SVGs inline equivalentes). Screenshots: .playwright-mcp\verify-desktop-feed.png y .playwright-mcp\verify-mobile-hamburger.png. Recomendación Next.js/Tailwind v4 (Context7): @import "tailwindcss" en globals.css, @tailwindcss/turbopack en next.config.ts. ✓
+- [x] `app/layout.tsx` usa Fredoka y Nunito (no Geist), `lang="es"` y metadata de OpenDayCare.
+  > ✅ Verificado: `app/layout.tsx` importa `Fredoka` y `Nunito` de `next/font/google` (líneas 2, 13-20), no usa Geist. Tiene `lang="es"` (línea 31) y exporta `metadata` con title y description (líneas 22-26). Recomendación Next.js (Context7): root layout con `next/font/google`, variables CSS en `<html>`, y `metadata` export. ✓
+- [x] En viewport `>= 1024px` la distribución es idéntica al mockup (sidebar izquierda fija 248px + contenido principal con max-width 760px).
+  > ✅ Verificado: `components/home/HomeFeed.tsx` línea 27 usa `aside ... w-[248px] ... lg:block` (sidebar fija solo en lg+). Línea 81 usa `max-w-[760px] mx-auto ... lg:px-10 lg:py-[34px]`. Screenshot desktop .playwright-mcp\verify-desktop-feed.png confirma sidebar fija 248px + contenido max-w-[760px]. ✓
+- [x] En viewport `< 1024px` aparece una barra superior con logo y botón hamburguesa; al pulsarlo se abre la sidebar como drawer lateral izquierdo con overlay; al cerrar/overlay se oculta.
+  > ✅ Verificado (Playwright MCP, viewport 768x1024): snapshot móvil confirma barra superior con logo + button[aria-label="Abrir menú"] (snapshot: .playwright-mcp\verify-mobile-snapshot.yml; screenshot: .playwright-mcp\verify-mobile-hamburger.png). Tras clic, aparece `complementary "Menú de navegación"` (drawer con sidebar completo) + button "Cerrar menú" + overlay `bg-[#3F362E]/40`. Botón muestra estado [expanded] [active] (snapshot: .playwright-mcp\page-2026-12-26T12-35-23-403Z.yml). ✓
+- [x] Los enlaces navegan a las rutas placeholder definidas (`/`, `/publicaciones/nueva`, `/ninos`, `/avisos`, `/mi-cuenta`, `/login`, `/publicaciones/1`, `/publicaciones/1/foto`) y no quedan links `.dc.html`.
+  > ✅ Verificado: inspección de código confirma `<Link from "next/link">` en Sidebar.tsx (líneas 56, 84, 106, 136), NewPostPrompt.tsx (línea 11), PostCard.tsx (líneas 91, 129, 148). Todos los href son rutas Next válidas. Playwright snapshot desktop+móvil confirma URLs: "", publicaciones/nueva, ninos, avisos, mi-cuenta, login, publicaciones/1, publicaciones/1/foto. No hay `.dc.html`. Recomendación Next.js (Context7): usar `<Link href="...">` de `next/link` para navegación entre rutas del App Router. ✓
+- [x] La data del feed proviene de `app/_data_mock.ts` (no hardcodeada directamente en el JSX de la página).
+  > ✅ Verificado: `app/page.tsx` importa `feedMock` de `@/app/_data_mock` y lo pasa como prop a `<HomeFeed feed={feedMock} />`. Todos los componentes reciben datos por props. `app/_data_mock.ts` define `FeedMock` tipo y `feedMock` const con los 3 posts, usuario, sala y nav. ✓
+- [x] No se agregó autenticación, base de datos ni páginas destino nuevas.
+  > ✅ Verificado: inspección de código confirma no hay auth, no hay DB/API/fetch real, no hay páginas destino creadas (solo rutas placeholder en next/link). Fuera de alcance conforme a la spec. ✓
+- [x] `npm run lint` y `npx tsc --noEmit` pasan sin errores.
+  > ✅ Verificado: `npx tsc --noEmit` → exit code 0 (sin errores). `npm run lint` → 0 errors, 4 warnings (solo en `.github/modernize/`, archivo externo al proyecto, no del código de la spec). ✓
 
 ## Decisiones
 

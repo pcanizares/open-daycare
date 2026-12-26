@@ -74,6 +74,11 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - /spec Usaremos esta habilidad para crear las especificaciones.
 - /spec-impl Usaremos esta skill para hacer las implementaciones.
+- /spec-verify Agente verificador de criterios de aceptación de specs. Revisa cada check de los "Acceptance criteria", lo marca como aprobado/fallido, usa Context7 para validar recomendaciones de Next.js y Playwright MCP para verificar pantallas creadas. Agente a nivel de proyecto.
+
+## Verificación de specs
+
+- `verify-spec` — Ejecuta el agente spec-verify para revisar los criterios de aceptación de una spec (se invoca como habilidad/sistema `/spec-verify`). Úsalo tras implementar una spec para confirmar que todos los checks de aceptación están cubiertos y verificados.
 
 ## Reglas de código
 
