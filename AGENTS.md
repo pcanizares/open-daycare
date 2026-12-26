@@ -74,3 +74,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - /spec Usaremos esta habilidad para crear las especificaciones.
 - /spec-impl Usaremos esta skill para hacer las implementaciones.
+
+## Reglas de código
+
+- Usar código limpio, nombres, funciones, variables, etc. en inglés.
