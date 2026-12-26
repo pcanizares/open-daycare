@@ -37,7 +37,40 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
+## Project
+
+- Next.js 16.5.3 App Router app (single package). Package manager: npm (`package-lock.json`).
+- TypeScript is strict (`tsconfig.json`, `noEmit`); path alias `@/*` maps to the repo root.
+- Tailwind CSS v4 is wired via `@import "tailwindcss"` in `app/globals.css` and `@tailwindcss/turbopack` in `next.config.ts`.
+
+## Commands
+
+- `npm run dev` — start Next dev server (also maintains the managed Next.js blocks above).
+- `npm run build` — production build.
+- `npm run start` — serve production build.
+- `npm run lint` — ESLint (`eslint-config-next` core-web-vitals + TypeScript).
+- `npx tsc --noEmit` — typecheck (no `typecheck` script).
+- No test runner/script is configured.
+
+## Structure
+
+- `app/` is the app entry surface: `layout.tsx` (root layout, Geist fonts/metadata), `page.tsx` (home route), `globals.css`, `favicon.ico`.
+- `public/` contains static assets.
+- `references/pantallas/` contains static HTML mockups and `references/screenshots/` contains design screenshots; treat as design reference, not application code.
+
+## Repo-specific notes
+
+- `next.config.ts` enables `experimental.agentFeedback`, `cacheComponents`, and `partialPrefetching`; account for these when changing routing/data-fetching behavior.
+- Spec workflow skills live in `.agents/skills/spec` and `.agents/skills/spec-impl`; specs go in `specs/` (none yet). Follow the skill/config rules before creating or implementing specs.
+- Playwright MCP is configured in `opencode.json` (`npx @playwright/mcp@latest`). Store Playwright screenshots/artifacts in `.playwright-mcp/` (gitignored).
+- Use Context7 for up-to-date Next.js/framework/library docs before writing library-specific code or API/config guidance.
+
 ## MCPs
 
 - Screenshot y cualquier cosa relacionada a Playwright tienen que estar en la carpeta .playwright-mcp
 - Context7 Usaremos este MCP para traer la documentación actualizada del framework.
+
+## Spec Driven Development - Skills
+
+- /spec Usaremos esta habilidad para crear las especificaciones.
+- /spec-impl Usaremos esta skill para hacer las implementaciones.
