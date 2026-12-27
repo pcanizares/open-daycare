@@ -4,6 +4,7 @@ import type { CurrentUser, NavItem } from "@/app/_data_mock";
 type SidebarProps = {
   user: CurrentUser;
   nav: NavItem[];
+  activeHref: string | null;
   onNavigate?: () => void;
 };
 
@@ -50,7 +51,12 @@ function NavIcon({ icon }: { icon: NavItem["icon"] }) {
   }
 }
 
-export function Sidebar({ user, nav, onNavigate }: SidebarProps) {
+export function Sidebar({
+  user,
+  nav,
+  activeHref,
+  onNavigate,
+}: SidebarProps) {
   return (
     <div className="flex h-full w-[248px] flex-none flex-col bg-[#FFFDF9] px-4 py-6">
       <Link
@@ -98,25 +104,36 @@ export function Sidebar({ user, nav, onNavigate }: SidebarProps) {
         >
           <path d="M12 5v14M5 12h14" />
         </svg>
-        Nueva publicación
+        <span className="text-white">Nueva publicación</span>
       </Link>
 
       <nav className="flex flex-1 flex-col gap-1">
-        {nav.map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            onClick={onNavigate}
-            className={`flex items-center gap-3 rounded-[12px] px-3 py-[11px] text-[14.5px] ${
-              item.active
-                ? "bg-[#FBE3D8] font-extrabold text-[#D9583C]"
-                : "font-semibold text-[#6E6359]"
-            }`}
-          >
-            <NavIcon icon={item.icon} />
-            {item.label}
-          </Link>
-        ))}
+        {nav.map((item) => {
+          const isActive = item.href === activeHref;
+
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex items-center rounded-[12px] px-3 py-[11px] text-[14.5px] ${
+                isActive ? "bg-[#FBE3D8]" : ""
+              }`}
+            >
+              <span
+                className={`flex items-center gap-3 ${
+                  isActive
+                    ? "font-extrabold text-[#D9583C]"
+                    : "font-semibold text-[#6E6359]"
+                }`}
+              >
+                <NavIcon icon={item.icon} />
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="mt-[10px] border-t border-[#ECE0D0] pt-[14px]">
@@ -138,14 +155,14 @@ export function Sidebar({ user, nav, onNavigate }: SidebarProps) {
             onClick={onNavigate}
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
-            className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B]"
+            className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-[#F6ECDF]"
           >
             <svg
               width="16"
               height="16"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="currentColor"
+              stroke="#94887B"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
