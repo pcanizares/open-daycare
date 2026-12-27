@@ -2,7 +2,6 @@ export type NavItem = {
   label: string;
   href: string;
   icon: "home" | "children" | "notices" | "account";
-  active?: boolean;
 };
 
 export type CurrentUser = {
@@ -58,8 +57,8 @@ export const feedMock: FeedMock = {
     avatarColor: "#F2937A",
   },
   nav: [
-    { label: "Feed", href: "/", icon: "home", active: true },
-    { label: "Niños", href: "/ninos", icon: "children" },
+    { label: "Feed", href: "/", icon: "home" },
+    { label: "Niños", href: "/kids", icon: "children" },
     { label: "Avisos", href: "/avisos", icon: "notices" },
     { label: "Mi cuenta", href: "/mi-cuenta", icon: "account" },
   ],
@@ -122,3 +121,204 @@ export const feedMock: FeedMock = {
     },
   ],
 };
+
+export type ParentStatus = "active" | "pending";
+
+export type ParentRelation = "mother" | "father";
+
+export type ParentLink = {
+  name: string;
+  initial: string;
+  avatarBg: string;
+  relation: ParentRelation;
+  status: ParentStatus;
+};
+
+export type Child = {
+  slug: string;
+  name: string;
+  initial: string;
+  avatarBg: string;
+  avatarFg: string;
+  age: number;
+  room: string;
+  birthDate: string;
+  joinedAt: string;
+  allergyLabel?: string;
+  allergyNotes?: string;
+  parents: ParentLink[];
+};
+
+export const childrenMock: Child[] = [
+  {
+    slug: "mateo-fernandez",
+    name: "Mateo Fernández",
+    initial: "M",
+    avatarBg: "#A9D9E8",
+    avatarFg: "#1F7A93",
+    age: 3,
+    room: "Soles",
+    birthDate: "12 mar 2022",
+    joinedAt: "feb 2025",
+    allergyLabel: "MANÍ",
+    allergyNotes:
+      "Alergia al maní. Evitar frutos secos. Lleva inhalador en la mochila.",
+    parents: [
+      {
+        name: "Lucía Fernández",
+        initial: "L",
+        avatarBg: "#C9B6E8",
+        relation: "mother",
+        status: "active",
+      },
+      {
+        name: "Diego Fernández",
+        initial: "D",
+        avatarBg: "#A9C7E8",
+        relation: "father",
+        status: "pending",
+      },
+    ],
+  },
+  {
+    slug: "sofia-mendez",
+    name: "Sofía Méndez",
+    initial: "S",
+    avatarBg: "#F4B8CC",
+    avatarFg: "#C44A7A",
+    age: 2,
+    room: "Soles",
+    birthDate: "4 may 2023",
+    joinedAt: "mar 2025",
+    parents: [
+      {
+        name: "Camila Méndez",
+        initial: "C",
+        avatarBg: "#F4B8CC",
+        relation: "mother",
+        status: "active",
+      },
+    ],
+  },
+  {
+    slug: "benjamin-ruiz",
+    name: "Benjamín Ruiz",
+    initial: "B",
+    avatarBg: "#B9DEC4",
+    avatarFg: "#3E8B62",
+    age: 3,
+    room: "Soles",
+    birthDate: "21 ene 2022",
+    joinedAt: "feb 2024",
+    parents: [
+      {
+        name: "Martín Ruiz",
+        initial: "M",
+        avatarBg: "#A9C7E8",
+        relation: "father",
+        status: "active",
+      },
+      {
+        name: "Paula Giménez",
+        initial: "P",
+        avatarBg: "#C9B6E8",
+        relation: "mother",
+        status: "active",
+      },
+    ],
+  },
+  {
+    slug: "valentina-soto",
+    name: "Valentina Soto",
+    initial: "V",
+    avatarBg: "#F4DC8E",
+    avatarFg: "#9A7B1E",
+    age: 2,
+    room: "Soles",
+    birthDate: "9 sep 2022",
+    joinedAt: "abr 2025",
+    parents: [],
+  },
+  {
+    slug: "tomas-diaz",
+    name: "Tomás Díaz",
+    initial: "T",
+    avatarBg: "#C9B6E8",
+    avatarFg: "#7B5FC0",
+    age: 3,
+    room: "Soles",
+    birthDate: "17 nov 2021",
+    joinedAt: "feb 2025",
+    allergyLabel: "LACTOSA",
+    allergyNotes: "Intolerancia a la lactosa. Usar leche sin lactosa.",
+    parents: [
+      {
+        name: "Andrés Díaz",
+        initial: "A",
+        avatarBg: "#A9C7E8",
+        relation: "father",
+        status: "active",
+      },
+    ],
+  },
+  {
+    slug: "emma-castro",
+    name: "Emma Castro",
+    initial: "E",
+    avatarBg: "#F4B8CC",
+    avatarFg: "#C44A7A",
+    age: 2,
+    room: "Soles",
+    birthDate: "2 feb 2023",
+    joinedAt: "mar 2025",
+    parents: [
+      {
+        name: "Julia Castro",
+        initial: "J",
+        avatarBg: "#C9B6E8",
+        relation: "mother",
+        status: "active",
+      },
+    ],
+  },
+  {
+    slug: "lucas-romero",
+    name: "Lucas Romero",
+    initial: "L",
+    avatarBg: "#A9D9E8",
+    avatarFg: "#1F7A93",
+    age: 3,
+    room: "Soles",
+    birthDate: "30 jul 2021",
+    joinedAt: "ene 2025",
+    parents: [
+      {
+        name: "Nicolás Romero",
+        initial: "N",
+        avatarBg: "#A9C7E8",
+        relation: "father",
+        status: "active",
+      },
+    ],
+  },
+  {
+    slug: "olivia-vega",
+    name: "Olivia Vega",
+    initial: "O",
+    avatarBg: "#B9DEC4",
+    avatarFg: "#3E8B62",
+    age: 2,
+    room: "Soles",
+    birthDate: "28 ago 2022",
+    joinedAt: "abr 2025",
+    parents: [
+      {
+        name: "Florencia Vega",
+        initial: "F",
+        avatarBg: "#F4B8CC",
+        relation: "mother",
+        status: "active",
+      },
+    ],
+  },
+];
