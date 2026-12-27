@@ -1,6 +1,6 @@
 # SPEC 03 — Pantallas de login y activación de cuenta
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-27
 > **Objetivo:** Implementar las rutas `/login` y `/activate-account` replicando el look visual de `references/pantallas/login.dc.html` y `references/pantallas/activar-cuenta.dc.html`, como pantallas estáticas sin autenticación ni base de datos.
@@ -52,17 +52,48 @@ Nota previa al código: revisar las guías locales de Next.js en `node_modules/n
 
 ## Criterios de aceptación
 
-- [ ] Al abrir `/login` se muestra una pantalla de login único con panel de marca OpenDayCare y formulario con título “Iniciar sesión”, texto “Ingresá para ver el día de hoy.”, campos “EMAIL” y “CONTRASEÑA”, enlace “¿Olvidaste tu contraseña?” y CTA “Iniciar sesión”.
-- [ ] En `/login` no aparece el selector “INGRESO COMO” ni los botones “Personal”/“Familia”, y no existe lógica de rol en la UI.
-- [ ] El CTA “Iniciar sesión” en `/login` navega a `/`, “¿Olvidaste tu contraseña?” navega a `/forgot-password` y “Activá tu cuenta” navega a `/activate-account`.
-- [ ] Al abrir `/activate-account` se muestra el formulario visual del mockup con título “Bienvenida a OpenDayCare”, tarjeta “Te invitaron a seguir a / Mateo · Sala Soles”, campos “CÓDIGO DE INVITACIÓN”, “EMAIL”, “CREAR CONTRASEÑA”, consentimiento marcado y CTA “Activar mi cuenta”.
-- [ ] En `/activate-account`, “Activar mi cuenta” navega a `/login` y “¿Ya tenés cuenta? Iniciar sesión” navega a `/login`.
-- [ ] El estilo visual de ambas rutas respeta la plantilla correspondiente (paleta cálida, tipografías Fredoka/Nunito, gradientes, radios, bordes, sombras e iconografía SVG equivalente) y no requiere cambios en `app/globals.css` ni `app/layout.tsx`.
-- [ ] En viewport `>= 1024px` `/login` se muestra en dos columnas; en `< 1024px` las secciones se apilan sin overflow horizontal. `/activate-account` se mantiene centrada y legible en móvil.
-- [ ] Las rutas exportan metadata de título correcta (“Iniciar sesión · OpenDayCare” y “Activar cuenta · OpenDayCare”).
-- [ ] No se agregó autenticación, base de datos, validación real ni rutas destino adicionales; los formularios son solo presentación visual.
-- [ ] Las verificaciones visuales con Playwright MCP guardan capturas/snapshots en `.playwright-mcp/`.
-- [ ] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+- [x] Al abrir `/login` se muestra una pantalla de login único con panel de marca OpenDayCare y formulario con título “Iniciar sesión”, texto “Ingresá para ver el día de hoy.”, campos “EMAIL” y “CONTRASEÑA”, enlace “¿Olvidaste tu contraseña?” y CTA “Iniciar sesión”.
+
+  > ✅ Verificado: inspección de `components/auth/LoginScreen.tsx` confirma marca “OpenDayCare”, panel izquierdo con copy, heading “Iniciar sesión”, texto “Ingresá para ver el día de hoy.”, labels “EMAIL”/“CONTRASEÑA”, enlace “¿Olvidaste tu contraseña?” y CTA “Iniciar sesión”. Playwright (http://localhost:3000/login, server local en puerto 3000) capturó `.playwright-mcp/spec03-login-desktop.png` y snapshot `.playwright-mcp/spec03-login-desktop.yml` mostrando esos elementos.
+
+- [x] En `/login` no aparece el selector “INGRESO COMO” ni los botones “Personal”/“Familia”, y no existe lógica de rol en la UI.
+
+  > ✅ Verificado: búsqueda `rg "INGRESO COMO|Personal/Familia|Personal|Familia"` en `app/login`, `components/auth`, `app/activate-account` no devolvió coincidencias (solo menciones históricas en specs/referencias HTML). `LoginScreen.tsx` no contiene estado, handlers ni condicionales de rol; es componente presentacional sin `"use client"`.
+
+- [x] El CTA “Iniciar sesión” en `/login` navega a `/`, “¿Olvidaste tu contraseña?” navega a `/forgot-password` y “Activá tu cuenta” navega a `/activate-account`.
+
+  > ✅ Verificado: `components/auth/LoginScreen.tsx` usa `next/link` con `href="/"` (CTA), `href="/forgot-password"` (recuperación) y `href="/activate-account"` (“Activá tu cuenta”). Playwright snapshot de `/login` expone los links con URLs `/`, `/forgot-password`, `/activate-account`. Context7 Next.js (`/vercel/next.js`) confirma patrón App Router: `import Link from 'next/link'` + `<Link href="...">`.
+
+- [x] Al abrir `/activate-account` se muestra el formulario visual del mockup con título “Bienvenida a OpenDayCare”, tarjeta “Te invitaron a seguir a / Mateo · Sala Soles”, campos “CÓDIGO DE INVITACIÓN”, “EMAIL”, “CREAR CONTRASEÑA”, consentimiento marcado y CTA “Activar mi cuenta”.
+
+  > ✅ Verificado: `components/auth/ActivateAccountScreen.tsx` contiene título, texto introductorio, inicial “M”, tarjeta “Te invitaron a seguir a / Mateo · Sala Soles”, inputs con defaults `7K4P9`, `lucia.fernandez@gmail.com`, `contraseña` (type password) y bloque de consentimiento con ícono check. Playwright capturó `.playwright-mcp/spec03-activate-desktop.png` y `.playwright-mcp/spec03-activate-desktop.yml` en `/activate-account` mostrando esos contenidos.
+
+- [x] En `/activate-account`, “Activar mi cuenta” navega a `/login` y “¿Ya tenés cuenta? Iniciar sesión” navega a `/login`.
+
+  > ✅ Verificado: `components/auth/ActivateAccountScreen.tsx` define ambos enlaces con `Link` de `next/link` apuntando a `href="/login"` (CTA y enlace secundario). Playwright snapshot de `/activate-account` muestra ambos links con URL `/login`.
+
+- [x] El estilo visual de ambas rutas respeta la plantilla correspondiente (paleta cálida, tipografías Fredoka/Nunito, gradientes, radios, bordes, sombras e iconografía SVG equivalente) y no requiere cambios en `app/globals.css` ni `app/layout.tsx`.
+
+  > ✅ Verificado: ambos componentes usan clases Tailwind con paleta/gradientes/radios/sombras (`#FBF4EC`, gradiente coral, `rounded-[14px]`, sombras) y tipografía `font-[family-name:var(--font-fredoka)]`; SVGs de sol/check presentes. `app/layout.tsx` y `app/globals.css` conservan la configuración de SPEC 01 (Fredoka/Nunito, `lang="es"`, `metadata`, tema). `git status --short` solo muestra `specs/03-login-activate-account.md` modificado (sin cambios en layout/globals).
+
+- [x] En viewport `>= 1024px` `/login` se muestra en dos columnas; en `< 1024px` las secciones se apilan sin overflow horizontal. `/activate-account` se mantiene centrada y legible en móvil.
+
+  > ✅ Verificado: `LoginScreen.tsx` usa `grid grid-cols-1 ... lg:grid-cols-[1.05fr_1fr]` y contenedores `w-full/max-w`; `ActivateAccountScreen.tsx` usa `flex min-h-screen items-center justify-center` con `max-w-[440px]`. Playwright screenshots responsive: `.playwright-mcp/spec03-login-desktop.png` (1280x800, dos columnas), `.playwright-mcp/spec03-login-mobile.png` (390x844, apilado), `.playwright-mcp/spec03-activate-mobile.png` (390x844, centrado/legible).
+
+- [x] Las rutas exportan metadata de título correcta (“Iniciar sesión · OpenDayCare” y “Activar cuenta · OpenDayCare”).
+
+  > ✅ Verificado: `app/login/page.tsx` exporta `export const metadata: Metadata = { title: "Iniciar sesión · OpenDayCare" };`; `app/activate-account/page.tsx` exporta `title: "Activar cuenta · OpenDayCare"`. Context7 Next.js (`/vercel/next.js`) confirma API vigente: exportar objeto `metadata` de tipo `Metadata` en `page.tsx/layout.tsx` (App Router, Server Component).
+
+- [x] No se agregó autenticación, base de datos, validación real ni rutas destino adicionales; los formularios son solo presentación visual.
+
+  > ✅ Verificado: búsqueda en auth/login/activate no encontró `use client`, server actions, db/prisma/supabase/auth/session handlers. Componentes son presentacionales con `defaultValue`/`placeholder` y CTAs como `Link`; no hay `onSubmit`, validación ni fetch. No se creó ruta `/forgot-password` (solo enlace placeholder). `git status --short` no muestra rutas nuevas fuera de las ya existentes.
+
+- [x] Las verificaciones visuales con Playwright MCP guardan capturas/snapshots en `.playwright-mcp/`.
+
+  > ✅ Verificado: capturas/snapshots generados en esta verificación dentro de `.playwright-mcp/`: `spec03-login-desktop.png/yml`, `spec03-login-mobile.png/yml`, `spec03-activate-desktop.png/yml`, `spec03-activate-mobile.png/yml`.
+
+- [x] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+  > ✅ Verificado: `npx tsc --noEmit` finalizó sin errores (exit 0). `npm run lint` finalizó con 0 errores y 4 warnings preexistentes en `.github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs` (variables no usadas), sin errores en rutas/componentes auth. `npm run build` (Next.js 16.5.3 Turbopack) compiló OK y prerenderizó `/login` y `/activate-account` como rutas estáticas.
 
 ## Decisiones
 
