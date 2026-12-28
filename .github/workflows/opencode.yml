@@ -25,54 +25,27 @@ jobs:
           persist-credentials: true
 
       # Workaround for dceoy/opencode-action@v1.2.1: its pinned installer digest
-      # is stale (upstream issue #193). Pre-populate the exact cache entry the
-      # action expects so its failing "Install OpenCode" step is skipped.
-      - name: Resolve OpenCode version
-        id: opencode-version
+      # is stale (upstream issue #193). Fetch the exact pinned commit and update
+      # only the v2 installer digest to the verified current SHA-256.
+      - name: Prepare OpenCode action with current installer digest
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-          INPUT_RUNTIME: v2
-          MINIMUM_RELEASE_AGE: 24h
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/dceoy/opencode-action/e48baab051be7eea31d8d031c3fe697e5e02d3b3/scripts/resolve-opencode-version.sh -o "$RUNNER_TEMP/resolve-opencode-version.sh"
-          bash "$RUNNER_TEMP/resolve-opencode-version.sh"
-
-      - name: Restore OpenCode binary cache
-        id: opencode-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.opencode-action/v2/.opencode/bin
-          key: opencode-${{ runner.os }}-${{ runner.arch }}-v2-${{ steps.opencode-version.outputs.opencode-version }}
-
-      - name: Install OpenCode from verified current installer
-        if: steps.opencode-cache.outputs.cache-hit != 'true'
-        shell: bash
-        env:
-          OPENCODE_VERSION: ${{ steps.opencode-version.outputs.opencode-version }}
+          ACTION_SHA: e48baab051be7eea31d8d031c3fe697e5e02d3b3
           INSTALLER_SHA256: 46db1938207f40fa82c49e5c3ea55e774e3fc684eda4f0567a3e8b4ee036397b
         run: |
           set -euo pipefail
-          installer="${RUNNER_TEMP}/opencode-install.sh"
-          curl -fsSL https://opencode.ai/v2/install -o "${installer}"
-          echo "${INSTALLER_SHA256}  ${installer}" | sha256sum -c -
-          shim="$(mktemp -d "${RUNNER_TEMP}/opencode-installer.XXXXXXXX")"
-          printf '#!/usr/bin/env bash\nprintf "0.0.0\\n"\n' > "${shim}/opencode"
-          chmod 700 "${shim}/opencode"
-          mkdir -p "${HOME}/.opencode-action/v2"
-          TMPDIR="${shim}" PATH="${shim}:${PATH}" HOME="${HOME}/.opencode-action/v2" \
-            GITHUB_PATH=/dev/null bash "${installer}" \
-            --version "${OPENCODE_VERSION}" --no-modify-path
-
-      - name: Save OpenCode binary cache
-        if: steps.opencode-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.opencode-action/v2/.opencode/bin
-          key: opencode-${{ runner.os }}-${{ runner.arch }}-v2-${{ steps.opencode-version.outputs.opencode-version }}
+          target="${GITHUB_WORKSPACE}/.github/actions/opencode-action"
+          rm -rf "$target"
+          mkdir -p "$target"
+          curl -fsSL "https://codeload.github.com/dceoy/opencode-action/tar.gz/${ACTION_SHA}" \
+            | tar -xz --strip-components=1 -C "$target"
+          installer="${target}/scripts/install-opencode.sh"
+          sed -i -E "s#(v2\) installer=https://opencode.ai/v2/install; digest=)[0-9a-f]+#\1${INSTALLER_SHA256}#" "$installer"
+          grep -F "digest=${INSTALLER_SHA256}" "$installer"
+          printf '\n.github/actions/opencode-action/\n' >> .git/info/exclude
 
       - name: Run OpenCode
-        uses: dceoy/opencode-action@e48baab051be7eea31d8d031c3fe697e5e02d3b3 # v1.2.1
+        uses: ./.github/actions/opencode-action
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
