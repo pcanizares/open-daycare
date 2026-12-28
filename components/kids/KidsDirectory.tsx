@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import type { Child } from "@/app/_data_mock";
+import { AddChildDialog, type ValidatedChildDraft } from "./AddChildDialog";
 import { ChildCard } from "./ChildCard";
 
 function normalizeSearchText(value: string): string {
@@ -14,6 +14,25 @@ function normalizeSearchText(value: string): string {
 
 export function KidsDirectory({ children }: { children: Child[] }) {
   const [query, setQuery] = useState("");
+  const [isAddChildOpen, setIsAddChildOpen] = useState(false);
+  const [savedChild, setSavedChild] = useState<ValidatedChildDraft | null>(
+    null,
+  );
+
+  function handleOpenDialog() {
+    setSavedChild(null);
+    setIsAddChildOpen(true);
+  }
+
+  function handleCloseDialog() {
+    setIsAddChildOpen(false);
+  }
+
+  function handleSaveChild(draft: ValidatedChildDraft) {
+    setSavedChild(draft);
+    setIsAddChildOpen(false);
+  }
+
   const normalizedQuery = normalizeSearchText(query.trim());
   const filteredChildren = normalizedQuery
     ? children.filter((child) =>
@@ -35,8 +54,9 @@ export function KidsDirectory({ children }: { children: Child[] }) {
             Niños
           </h1>
         </div>
-        <Link
-          href="/kids/new"
+        <button
+          type="button"
+          onClick={handleOpenDialog}
           className="flex items-center gap-2 rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-[18px] py-[11px] text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,.7)]"
         >
           <svg
@@ -52,8 +72,31 @@ export function KidsDirectory({ children }: { children: Child[] }) {
             <path d="M12 5v14M5 12h14" />
           </svg>
           <span className="text-white">Agregar niño</span>
-        </Link>
+        </button>
       </div>
+
+      {savedChild && (
+        <div
+          role="status"
+          className="mb-[18px] flex items-start justify-between gap-4 rounded-[16px] border border-[#DCEFE0] bg-[#F3FAF4] px-4 py-3"
+        >
+          <p className="m-0 text-[14px] leading-[1.5] text-[#4E6A53]">
+            <span className="font-extrabold text-[#3E6A4A]">
+              {savedChild.name}
+            </span>{" "}
+            se cargó correctamente. Este alta todavía no se guarda porque no hay
+            base de datos.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSavedChild(null)}
+            className="flex-none text-[13px] font-extrabold text-[#5E7A63] hover:underline"
+            aria-label="Cerrar confirmación"
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
 
       <div className="mb-[22px] flex items-center gap-[11px] rounded-[14px] border border-[#ECE0D0] bg-[#FFFDF9] px-4 py-3">
         <svg
@@ -104,6 +147,12 @@ export function KidsDirectory({ children }: { children: Child[] }) {
           </p>
         </div>
       )}
+
+      <AddChildDialog
+        open={isAddChildOpen}
+        onClose={handleCloseDialog}
+        onSave={handleSaveChild}
+      />
     </div>
   );
 }
