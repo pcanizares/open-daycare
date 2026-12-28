@@ -322,3 +322,15 @@ export const childrenMock: Child[] = [
     ],
   },
 ];
+
+export type RoomOption = {
+  id: string;
+  name: string;
+};
+
+export const roomsMock: RoomOption[] = [
+  { id: "soles", name: "Soles" },
+  { id: "lunas", name: "Lunas" },
+  { id: "estrellas", name: "Estrellas" },
+  { id: "arcoiris", name: "Arcoíris" },
+];
