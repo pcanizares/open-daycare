@@ -25,13 +25,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install opencode 1.19.6
-        run: curl -fsSL https://opencode.ai | bash -s -- --version 1.19.6
-
       - name: Run opencode
+        uses: anomalyco/opencode/github@latest
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          MODEL: opencode/big-pickle
         with:
           model: opencode/big-pickle
-        run: ~/.opencode/bin/opencode github run
