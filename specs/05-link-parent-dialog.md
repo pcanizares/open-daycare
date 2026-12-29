@@ -1,6 +1,6 @@
 # SPEC 05 — Modal para vincular padre en `/kids/[slug]`
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-29
 > **Objetivo:** Agregar un diálogo modal en el perfil `/kids/[slug]`, abierto desde “Vincular otro padre” y basado en `references/pantallas/vincular-padre.dc.html`, para capturar una invitación de padre/madre/tutor con validación básica y confirmación visual, sin base de datos ni envío real.
@@ -74,20 +74,34 @@ Nota previa al código: revisar las guías locales de Next.js en `node_modules/n
 
 ## Criterios de aceptación
 
-- [ ] En `/kids/[slug]` el CTA “Vincular otro padre” es un `<button>` que abre el modal sin cambiar la URL y no existe ningún enlace a `/kids/[slug]/link-parent` en el perfil.
-- [ ] El modal reproduce la plantilla `vincular-padre.dc.html`: ancho máximo 480px, header “Vincular padre” + subtítulo “a {nombre del niño}” + botón X, caja informativa azul, campos “NOMBRE DEL PADRE/MADRE” y “EMAIL”, selector “PARENTESCO” (Mamá/Papá/Tutor/a), caja “CÓDIGO DE INVITACIÓN” con `7K4P9` y “Vence en 7 días”, y CTA “Enviar invitación”.
-- [ ] Al abrir el modal, nombre y email están vacíos, “Mamá” aparece seleccionada y el código mostrado es `7K4P9` con “Vence en 7 días”.
-- [ ] Pulsar “Enviar invitación” con nombre o email vacíos no cierra el modal, muestra error inline bajo cada campo faltante y enfoca el primer error.
-- [ ] Pulsar “Enviar invitación” con email con formato inválido no cierra el modal y muestra un error inline en “EMAIL”.
-- [ ] Un envío válido cierra el modal, limpia el formulario (campos vacíos y parentesco “Mamá”) y muestra en el perfil un banner de confirmación con el nombre/email invitado y un aviso explícito de que no se envía ni se guarda porque no hay base de datos.
-- [ ] El banner de confirmación se puede cerrar manualmente y no aparece al volver a abrir el modal.
-- [ ] La sección “PADRES VINCULADOS” mantiene exactamente los mismos padres, estados y conteo visual que antes del envío (no hay mutación de datos mock).
-- [ ] Cerrar con X, Escape o clic en el backdrop no muestra confirmación y deja el formulario reseteado (vacío, sin errores, “Mamá” seleccionada).
-- [ ] El diálogo expone `aria-labelledby`, labels asociados a nombre/email, nombre accesible para el grupo de parentesco, estado accesible de la opción seleccionada y `aria-invalid`/`aria-describedby` en campos con error.
-- [ ] El modal es legible y no genera scroll horizontal en 390px ni en 1280px, manteniendo visible el perfil y el shell.
-- [ ] No se agregó base de datos, API, server action, envío real de correo ni persistencia; no se creó la ruta `/kids/[slug]/link-parent`.
-- [ ] Los identificadores de código están en inglés, los textos visibles en español, sin `any` ni supresiones de TypeScript, y las capturas de verificación quedan en `.playwright-mcp/`.
-- [ ] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+- [x] En `/kids/[slug]` el CTA “Vincular otro padre” es un `<button>` que abre el modal sin cambiar la URL y no existe ningún enlace a `/kids/[slug]/link-parent` en el perfil.
+  > ✅ Verificado: `components/kids/ChildProfile.tsx:251-273` usa `<button type="button" onClick={handleOpenLinkParent}>`; `grep "link-parent"` en `app/` sin coincidencias; `app/kids/[slug]/page.tsx` sin cambios.
+- [x] El modal reproduce la plantilla `vincular-padre.dc.html`: ancho máximo 480px, header “Vincular padre” + subtítulo “a {nombre del niño}” + botón X, caja informativa azul, campos “NOMBRE DEL PADRE/MADRE” y “EMAIL”, selector “PARENTESCO” (Mamá/Papá/Tutor/a), caja “CÓDIGO DE INVITACIÓN” con `7K4P9` y “Vence en 7 días”, y CTA “Enviar invitación”.
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:187-362` replica `references/pantallas/vincular-padre.dc.html` (max-w-[480px], header h2 "Vincular padre" + "a {childName}", X, caja bg-[#E3ECFB], labels, PARENTESCO Mamá/Papá/Tutor/a, INVITE_CODE="7K4P9", INVITE_EXPIRY_LABEL, CTA "Enviar invitación").
+- [x] Al abrir el modal, nombre y email están vacíos, “Mamá” aparece seleccionada y el código mostrado es `7K4P9` con “Vence en 7 días”.
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:44-48` (`INITIAL_FORM`: name/email "", relationship "mother") y líneas 41-42 (`INVITE_CODE="7K4P9"`, `INVITE_EXPIRY_LABEL`); formulario resetea al abrir.
+- [x] Pulsar “Enviar invitación” con nombre o email vacíos no cierra el modal, muestra error inline bajo cada campo faltante y enfoca el primer error.
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:161-179` (`handleSubmit`): valida, foca primer campo inválido (`FIELD_ORDER`), retorna temprano sin `onSend`/`onClose`; errores bajo cada campo con `#D9583C`.
+- [x] Pulsar “Enviar invitación” con email con formato inválido no cierra el modal y muestra un error inline en “EMAIL”.
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:39` (`EMAIL_PATTERN`) y `:74-88` (`validateForm`): email vacío o con formato inválido setea `errors.email`, enfoca email y retorna sin cerrar.
+- [x] Un envío válido cierra el modal, limpia el formulario (campos vacíos y parentesco “Mamá”) y muestra en el perfil un banner de confirmación con el nombre/email invitado y un aviso explícito de que no se envía ni se guarda porque no hay base de datos.
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:172-178` llama `onSend(draft)`, `resetForm()`, `onClose()`; `components/kids/ChildProfile.tsx:53-77` renderiza banner con nombre/email y "Esta invitación no se envía ni se guarda porque no hay base de datos."
+- [x] El banner de confirmación se puede cerrar manualmente y no aparece al volver a abrir el modal.
+  > ✅ Verificado: `components/kids/ChildProfile.tsx:69-75` botón "Cerrar" (`setSentInvite(null)`); `:46-49` `handleOpenLinkParent` limpia `sentInvite` antes de abrir el modal.
+- [x] La sección “PADRES VINCULADOS” mantiene exactamente los mismos padres, estados y conteo visual que antes del envío (no hay mutación de datos mock).
+  > ✅ Verificado: `components/kids/ChildProfile.tsx:209-249` lee `child.parents` de solo lectura; no hay mutación, server action ni persistencia; `app/_data_mock.ts` sin cambios (`childrenMock` intacto).
+- [x] Cerrar con X, Escape o clic en el backdrop no muestra confirmación y deja el formulario reseteado (vacío, sin errores, “Mamá” seleccionada).
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:140-154` (`handleDismiss` llama `resetForm()` + `onClose()`; `onCancel`/Escape y `onClick` en backdrop lo invocan); `:126-129` `resetForm` restaura `INITIAL_FORM` y errores vacíos.
+- [x] El diálogo expone `aria-labelledby`, labels asociados a nombre/email, nombre accesible para el grupo de parentesco, estado accesible de la opción seleccionada y `aria-invalid`/`aria-describedby` en campos con error.
+  > ✅ Verificado: `components/kids/LinkParentDialog.tsx:184` (`aria-labelledby={titleId}`), `:249-261` y `:276-288` (`label htmlFor` + `aria-invalid`/`aria-describedby`), `:302-303` (`fieldset`+`legend` "PARENTESCO"), `:311` (`aria-pressed={isSelected}`), `:182` (`showModal()` provee `aria-modal`/foco nativo).
+- [x] El modal es legible y no genera scroll horizontal en 390px ni en 1280px, manteniendo visible el perfil y el shell.
+  > ✅ Verificado: capturas en `.playwright-mcp/` (`05-link-parent-desktop-open/errors/confirmation.png` y `05-link-parent-mobile-open/errors/confirmation.png`); CSS `w-[calc(100%-32px)]` + `max-w-[480px]` + `overflow-y-auto` evitan scroll horizontal en ambos breakpoints.
+- [x] No se agregó base de datos, API, server action, envío real de correo ni persistencia; no se creó la ruta `/kids/[slug]/link-parent`.
+  > ✅ Verificado: glob `app/kids/[slug]/link-parent*` sin resultados; `grep "link-parent"` en `app/` vacío; solo estado local en cliente (`useState`), sin imports de APIs de servidor.
+- [x] Los identificadores de código están en inglés, los textos visibles en español, sin `any` ni supresiones de TypeScript, y las capturas de verificación quedan en `.playwright-mcp/`.
+  > ✅ Verificado: `grep` para `any`/`@ts-ignore`/`@ts-nocheck` en `components/kids/` sin coincidencias; identificadores (`ParentRelationship`, `LinkParentForm`, etc.) en inglés y textos visibles ("Vincular padre", "Mamá", etc.) en español; capturas `.playwright-mcp/05-link-parent-*.png` presentes.
+- [x] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+  > ✅ Verificado: `tsc --noEmit` exit 0; `npm run lint` 0 errores (4 warnings ajenos en `.github/modernize`); `npm run build` exitoso (Next.js 16.5.3, sin ruta `link-parent` generada).
 
 ## Decisiones
 
