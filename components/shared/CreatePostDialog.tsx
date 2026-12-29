@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type FormEvent,
   type MouseEvent as ReactMouseEvent,
   type SyntheticEvent,
 } from "react";
@@ -22,11 +23,19 @@ type CreatePostForm = {
   description: string;
 };
 
-type FieldErrors = Partial<Record<"audience" | "category" | "description", string>>;
+export type CreatePostDraft = {
+  audienceLabel: string;
+  categoryLabel: string;
+  description: string;
+};
+
+type FieldName = "audience" | "category" | "description";
+type FieldErrors = Partial<Record<FieldName, string>>;
 
 type CreatePostDialogProps = {
   open: boolean;
   onClose: () => void;
+  onPublish: (draft: CreatePostDraft) => void;
 };
 
 const INITIAL_FORM: CreatePostForm = {
@@ -35,6 +44,8 @@ const INITIAL_FORM: CreatePostForm = {
   category: null,
   description: "",
 };
+
+const FIELD_ORDER: FieldName[] = ["audience", "category", "description"];
 
 const LABEL_CLASS =
   "mb-[10px] block text-[12px] font-extrabold tracking-[0.7px] text-[#94887B]";
@@ -49,10 +60,35 @@ function getChipClassName(isSelected: boolean): string {
   }`;
 }
 
-export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
+function validateForm(form: CreatePostForm): FieldErrors {
+  const nextErrors: FieldErrors = {};
+
+  if (!form.isWholeRoom && form.selectedChildSlugs.length === 0) {
+    nextErrors.audience = "Elegí al menos un destinatario";
+  }
+
+  if (!form.category) {
+    nextErrors.category = "Elegí un tipo de publicación";
+  }
+
+  if (!form.description.trim()) {
+    nextErrors.description = "Escribí una descripción";
+  }
+
+  return nextErrors;
+}
+
+export function CreatePostDialog({
+  open,
+  onClose,
+  onPublish,
+}: CreatePostDialogProps) {
   const [form, setForm] = useState<CreatePostForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const firstAudienceChipRef = useRef<HTMLButtonElement>(null);
+  const firstCategoryChipRef = useRef<HTMLButtonElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
   const baseId = useId();
   const titleId = `${baseId}-title`;
@@ -86,6 +122,15 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
     setErrors({});
   }
 
+  function clearFieldError(field: FieldName) {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
   function handleDismiss() {
     resetForm();
     onClose();
@@ -103,6 +148,7 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
   }
 
   function handleToggleWholeRoom() {
+    clearFieldError("audience");
     setForm((prev) => ({
       ...prev,
       isWholeRoom: !prev.isWholeRoom,
@@ -111,6 +157,7 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
   }
 
   function handleToggleChild(slug: string) {
+    clearFieldError("audience");
     setForm((prev) => {
       const isSelected = prev.selectedChildSlugs.includes(slug);
       return {
@@ -124,10 +171,49 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
   }
 
   function handleSelectCategory(category: PostCategory) {
+    clearFieldError("category");
     setForm((prev) => ({
       ...prev,
       category: prev.category === category ? null : category,
     }));
+  }
+
+  function focusFirstError(field: FieldName) {
+    if (field === "audience") firstAudienceChipRef.current?.focus();
+    else if (field === "category") firstCategoryChipRef.current?.focus();
+    else descriptionRef.current?.focus();
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextErrors = validateForm(form);
+    setErrors(nextErrors);
+
+    const firstInvalidField = FIELD_ORDER.find((field) => nextErrors[field]);
+    if (firstInvalidField) {
+      focusFirstError(firstInvalidField);
+      return;
+    }
+
+    const selectedCategory = postCategoriesMock.find(
+      (option) => option.id === form.category,
+    );
+    if (!selectedCategory) return;
+
+    const audienceLabel = form.isWholeRoom
+      ? "Toda la sala"
+      : childrenMock
+          .filter((child) => form.selectedChildSlugs.includes(child.slug))
+          .map((child) => child.name.split(" ")[0])
+          .join(", ");
+
+    onPublish({
+      audienceLabel,
+      categoryLabel: selectedCategory.label,
+      description: form.description.trim(),
+    });
+    resetForm();
+    onClose();
   }
 
   return (
@@ -163,11 +249,16 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
         </header>
 
         <div className="px-[26px] py-[24px]">
-          <form id={formId} noValidate>
-            <fieldset id={audienceGroupId} className="m-0 mb-[22px] border-0 p-0">
+          <form id={formId} onSubmit={handleSubmit} noValidate>
+            <fieldset
+              id={audienceGroupId}
+              aria-invalid={Boolean(errors.audience)}
+              aria-describedby={errors.audience ? audienceErrorId : undefined}
+              className="m-0 mb-[22px] border-0 p-0"
+            >
               <legend className={LABEL_CLASS}>PARA</legend>
               <div className="flex flex-wrap gap-[9px]">
-                {childrenMock.map((child) => {
+                {childrenMock.map((child, index) => {
                   const isSelected =
                     !form.isWholeRoom &&
                     form.selectedChildSlugs.includes(child.slug);
@@ -175,6 +266,7 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
                   return (
                     <button
                       key={child.slug}
+                      ref={index === 0 ? firstAudienceChipRef : undefined}
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => handleToggleChild(child.slug)}
@@ -214,15 +306,21 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
               )}
             </fieldset>
 
-            <fieldset id={categoryGroupId} className="m-0 mb-[22px] border-0 p-0">
+            <fieldset
+              id={categoryGroupId}
+              aria-invalid={Boolean(errors.category)}
+              aria-describedby={errors.category ? categoryErrorId : undefined}
+              className="m-0 mb-[22px] border-0 p-0"
+            >
               <legend className={LABEL_CLASS}>TIPO</legend>
               <div className="flex flex-wrap gap-[9px]">
-                {postCategoriesMock.map((option) => {
+                {postCategoriesMock.map((option, index) => {
                   const isSelected = form.category === option.id;
 
                   return (
                     <button
                       key={option.id}
+                      ref={index === 0 ? firstCategoryChipRef : undefined}
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => handleSelectCategory(option.id)}
@@ -251,13 +349,15 @@ export function CreatePostDialog({ open, onClose }: CreatePostDialogProps) {
               </label>
               <textarea
                 id={descriptionId}
+                ref={descriptionRef}
                 value={form.description}
-                onChange={(event) =>
+                onChange={(event) => {
+                  if (event.target.value.trim()) clearFieldError("description");
                   setForm((prev) => ({
                     ...prev,
                     description: event.target.value,
-                  }))
-                }
+                  }));
+                }}
                 placeholder="Contá cómo le fue hoy…"
                 aria-invalid={Boolean(errors.description)}
                 aria-describedby={
