@@ -1,6 +1,6 @@
 # SPEC 04 — Modal para agregar niño en `/kids`
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-27
 > **Objetivo:** Agregar un diálogo modal en `/kids`, abierto desde el botón «Agregar niño» y basado en `references/pantallas/agregar-nino.dc.html`, con campos obligatorios validados, máscara de fecha `dd/mm/aaaa`, selector de salas mock y confirmación de guardado sin base de datos ni modificación del listado.
@@ -90,20 +90,34 @@ Nota previa al código: revisar `node_modules/next/dist/docs/` y Context7 sobre 
 
 ## Criterios de aceptación
 
-- [ ] El CTA «Agregar niño» de `/kids` es un `<button>` que abre el modal sin cambiar la URL `/kids`, y no queda ningún enlace a `/kids/new` en `/kids`.
-- [ ] El modal reproduce la plantilla `agregar-nino.dc.html`: tarjeta de ancho máximo 520px, header «Cancelar» / «Agregar niño» / «Guardar» y los campos «NOMBRE COMPLETO», «FECHA DE NACIMIENTO», «SALA», «ALERGIAS (ETIQUETAS)» y «NOTAS MÉDICAS» con sus placeholders.
-- [ ] El selector de sala ofrece exactamente Soles, Lunas, Estrellas y Arcoíris desde `roomsMock`, arranca en «Seleccioná una sala» y permite elegir una opción.
-- [ ] Al escribir dígitos en «FECHA DE NACIMIENTO» se insertan los `/` automáticamente hasta completar `dd/mm/aaaa`, se ignoran caracteres no numéricos y el campo admite máximo 10 caracteres.
-- [ ] Pulsar «Guardar» con nombre, fecha o sala vacíos no cierra el modal, muestra un error inline bajo cada campo faltante y enfoca el primer error.
-- [ ] Pulsar «Guardar» con fecha incompleta, inexistente (`31/02/2022`, `12/13/2020`) o futura muestra el error inline en «FECHA DE NACIMIENTO» y no muestra confirmación.
-- [ ] «ALERGIAS (ETIQUETAS)» y «NOTAS MÉDICAS» son opcionales: se puede guardar con ambos vacíos cuando los tres obligatorios son válidos.
-- [ ] Guardar válido cierra el modal, resetea el formulario y muestra en `/kids` un banner de confirmación con el nombre cargado y el aviso de que todavía no hay base de datos; el banner se cierra manualmente y desaparece al volver a abrir el modal.
-- [ ] Tras guardar, `/kids` sigue mostrando exactamente los 8 niños de `childrenMock` en el mismo orden, el separador «SALA SOLES», el conteo «8 niños» y los mismos resultados de búsqueda.
-- [ ] «Cancelar», Escape y el clic en el backdrop cierran el modal sin mostrar confirmación y limpian errores y valores.
-- [ ] El diálogo expone `aria-labelledby`, labels asociados a los 5 campos y `aria-invalid`/`aria-describedby` en los campos con error.
-- [ ] El modal es legible y no genera scroll horizontal en 390px ni en 1280px, sin romper el shell compartido.
-- [ ] Todos los identificadores de código están en inglés, los textos visibles en español, sin `any` ni supresiones de TypeScript, y las capturas de verificación quedan en `.playwright-mcp/`.
-- [ ] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+- [x] El CTA «Agregar niño» de `/kids` es un `<button>` que abre el modal sin cambiar la URL `/kids`, y no queda ningún enlace a `/kids/new` en `/kids`.
+  > ✅ Verificado: `components/kids/KidsDirectory.tsx:57-75` usa `<button type="button" onClick={handleOpenDialog}>`; Playwright confirmó `ctaTag: BUTTON`, `hasKidsNewLink: false` y URL `/kids` tras abrir.
+- [x] El modal reproduce la plantilla `agregar-nino.dc.html`: tarjeta de ancho máximo 520px, header «Cancelar» / «Agregar niño» / «Guardar» y los campos «NOMBRE COMPLETO», «FECHA DE NACIMIENTO», «SALA», «ALERGIAS (ETIQUETAS)» y «NOTAS MÉDICAS» con sus placeholders.
+  > ✅ Verificado: `components/kids/AddChildDialog.tsx:232-416` (`max-w-[520px]`, header y 5 labels/placeholders); Playwright midió ancho 520px y confirmó los 5 placeholders (`Ej. Martina López`, `dd/mm/aaaa`, `Ej. Maní, Lactosa`, `Indicaciones, medicación, contactos…`); captura `.playwright-mcp/verify-spec04-desktop-modal-open.png`.
+- [x] El selector de sala ofrece exactamente Soles, Lunas, Estrellas y Arcoíris desde `roomsMock`, arranca en «Seleccioná una sala» y permite elegir una opción.
+  > ✅ Verificado: `app/_data_mock.ts:326-336` define `roomsMock` con las 4 salas; `AddChildDialog.tsx:347-353` renderiza `<option value="">Seleccioná una sala</option>` + `roomsMock`; Playwright verificó las 5 opciones y seleccionó `estrellas` y `arcoiris` correctamente.
+- [x] Al escribir dígitos en «FECHA DE NACIMIENTO» se insertan los `/` automáticamente hasta completar `dd/mm/aaaa`, se ignoran caracteres no numéricos y el campo admite máximo 10 caracteres.
+  > ✅ Verificado: `AddChildDialog.tsx:65-70, 192-198, 303-305` (`formatBirthDateInput`, `inputMode="numeric"`, `maxLength={10}`); Playwright escribió `12a03x2022` → `12/03/2022` y dígitos extra `99` no modificaron el valor.
+- [x] Pulsar «Guardar» con nombre, fecha o sala vacíos no cierra el modal, muestra un error inline bajo cada campo faltante y enfoca el primer error.
+  > ✅ Verificado: `AddChildDialog.tsx:92-119, 200-215`; Playwright: modal abierto, 3 errores (`Ingresá el nombre completo`, `Ingresá la fecha de nacimiento`, `Seleccioná una sala`) con borde `rgb(217, 88, 60)` (`#D9583C`) y foco en el input de nombre; captura `.playwright-mcp/verify-spec04-desktop-validation-errors.png`.
+- [x] Pulsar «Guardar» con fecha incompleta, inexistente (`31/02/2022`, `12/13/2020`) o futura muestra el error inline en «FECHA DE NACIMIENTO» y no muestra confirmación.
+  > ✅ Verificado: `AddChildDialog.tsx:72-90, 99-112` (`new Date(year, month - 1, day)` en hora local); Playwright: `31/02/2022`, `12/13/2020` y `12/03` → «Ingresá una fecha válida (dd/mm/aaaa)»; `31/12/2099` → «La fecha de nacimiento no puede ser futura»; en todos los casos `open: true`, `banner: false` y foco en la fecha.
+- [x] «ALERGIAS (ETIQUETAS)» y «NOTAS MÉDICAS» son opcionales: se puede guardar con ambos vacíos cuando los tres obligatorios son válidos.
+  > ✅ Verificado: `validateForm` en `AddChildDialog.tsx:92-119` solo valida `name`, `birthDate` y `roomId`; Playwright guardó con `Martina López`, `12/03/2022`, `lunas` y ambos opcionales vacíos → modal cerrado y banner de confirmación visible.
+- [x] Guardar válido cierra el modal, resetea el formulario y muestra en `/kids` un banner de confirmación con el nombre cargado y el aviso de que todavía no hay base de datos; el banner se cierra manualmente y desaparece al volver a abrir el modal.
+  > ✅ Verificado: `KidsDirectory.tsx:22-34, 78-99` y `AddChildDialog.tsx:220-229`; Playwright: banner «Martina López se cargó correctamente. Este alta todavía no se guarda porque no hay base de datos.» con botón «Cerrar»; al cerrar y reabrir, `banner: false` y los 5 valores en `""`; capturas `.playwright-mcp/verify-spec04-desktop-confirmation.png` y `verify-spec04-mobile-confirmation.png`.
+- [x] Tras guardar, `/kids` sigue mostrando exactamente los 8 niños de `childrenMock` en el mismo orden, el separador «SALA SOLES», el conteo «8 niños» y los mismos resultados de búsqueda.
+  > ✅ Verificado: `app/kids/page.tsx:10-15` pasa `childrenMock` sin mutarlo, `KidsDirectory.tsx:36-44, 126-139` solo filtra por `query`; Playwright tras guardar: 8 enlaces `/kids/*` en el orden del mock, «SALA SOLES», «8 niños», y búsqueda `sofia` → solo `/kids/sofia-mendez` con «1 niño».
+- [x] «Cancelar», Escape y el clic en el backdrop cierran el modal sin mostrar confirmación y limpian errores y valores.
+  > ✅ Verificado: `AddChildDialog.tsx:176-190, 232-236` (`onCancel` con `preventDefault`, `handleDialogClick` sobre `event.target === dialogRef.current`); Playwright probó las tres vías desde estado con error: `open: false`, `banner: false`, valores `["","","","",""]` y `errors: 0` al reabrir.
+- [x] El diálogo expone `aria-labelledby`, labels asociados a los 5 campos y `aria-invalid`/`aria-describedby` en los campos con error.
+  > ✅ Verificado: `AddChildDialog.tsx:133-143, 234, 266-374` (`useId` para ids únicos, `<label htmlFor>` x5, `aria-invalid` y `aria-describedby` condicionales); Playwright: `aria-labelledby` resuelve a «Agregar niño», los 5 `for` apuntan a elementos existentes y los 3 campos inválidos expusieron `aria-invalid="true"` + `aria-describedby` (limpiados al corregir).
+- [x] El modal es legible y no genera scroll horizontal en 390px ni en 1280px, sin romper el shell compartido.
+  > ✅ Verificado: Playwright en 1280px (tarjeta 520px, `horizontalOverflow: false`) y 390px (tarjeta 348px en `x=16`, `scrollWidth 380 <= innerWidth 390`, `horizontalOverflow: false`) con `AppShell` y el botón «Abrir menú» presentes; capturas `.playwright-mcp/verify-spec04-desktop-modal-open.png` y `verify-spec04-mobile-modal-open.png`.
+- [x] Todos los identificadores de código están en inglés, los textos visibles en español, sin `any` ni supresiones de TypeScript, y las capturas de verificación quedan en `.playwright-mcp/`.
+  > ✅ Verificado: inspección de `AddChildDialog.tsx`, `KidsDirectory.tsx` y `app/_data_mock.ts` (identificadores en inglés, textos visibles en español) y grep sin coincidencias de `\bany\b`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `/kids/new`, `localStorage`, `IndexedDB` ni `fetch(`. Capturas `.playwright-mcp/verify-spec04-*.png` y `.yml`. Context7 `/vercel/next.js` (`use client`): el directive debe ir al inicio del archivo antes de los imports y marca el límite cliente con props serializables; `KidsDirectory.tsx:1` y `AddChildDialog.tsx:1` lo cumplen, con `children: Child[]` y callbacks dentro del árbol cliente.
+- [x] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+  > ✅ Verificado: `npx tsc --noEmit` → `TSC_OK`; `npm run lint` → 0 errores (4 warnings preexistentes en `.github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs`); `npm run build` → `BUILD_OK` (Next.js 16.5.3, 16 páginas estáticas, sin errores).
 
 ## Decisiones
 

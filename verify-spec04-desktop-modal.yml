@@ -1,0 +1,126 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - generic [ref=e4]:
+        - link "OpenDayCare Sala Soles" [ref=e5] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e10]:
+            - generic [ref=e11]: OpenDayCare
+            - generic [ref=e12]: Sala Soles
+        - link "Nueva publicación" [ref=e13] [cursor=pointer]:
+          - /url: /publicaciones/nueva
+        - navigation [ref=e17]:
+          - link "Feed" [ref=e18] [cursor=pointer]:
+            - /url: /
+          - link "Niños" [ref=e22] [cursor=pointer]:
+            - /url: ""
+          - link "Avisos" [ref=e28] [cursor=pointer]:
+            - /url: /avisos
+          - link "Mi cuenta" [ref=e32] [cursor=pointer]:
+            - /url: /mi-cuenta
+        - generic [ref=e38]:
+          - generic [ref=e39]: C
+          - generic [ref=e40]:
+            - generic [ref=e41]: Caro Giménez
+            - generic [ref=e42]: Maestra · Soles
+          - link "Cerrar sesión" [ref=e43] [cursor=pointer]:
+            - /url: /login
+    - main [ref=e47]:
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - generic [ref=e51]: GESTIÓN
+            - heading "Niños" [level=1] [ref=e52]
+          - button "Agregar niño" [ref=e53]
+        - searchbox "Buscar niño" [ref=e61]
+        - generic [ref=e62]:
+          - generic [ref=e63]: SALA SOLES
+          - generic [ref=e64]: 8 niños
+        - generic [ref=e66]:
+          - link "M Mateo Fernández 3 años · 2 padres vinculados MANÍ" [ref=e67] [cursor=pointer]:
+            - /url: /kids/mateo-fernandez
+            - generic [ref=e68]: M
+            - generic [ref=e69]:
+              - generic [ref=e70]: Mateo Fernández
+              - generic [ref=e71]: 3 años · 2 padres vinculados
+            - generic [ref=e72]: MANÍ
+          - link "S Sofía Méndez 2 años · 1 padre vinculado" [ref=e73] [cursor=pointer]:
+            - /url: /kids/sofia-mendez
+            - generic [ref=e74]: S
+            - generic [ref=e75]:
+              - generic [ref=e76]: Sofía Méndez
+              - generic [ref=e77]: 2 años · 1 padre vinculado
+          - link "B Benjamín Ruiz 3 años · 2 padres vinculados" [ref=e80] [cursor=pointer]:
+            - /url: /kids/benjamin-ruiz
+            - generic [ref=e81]: B
+            - generic [ref=e82]:
+              - generic [ref=e83]: Benjamín Ruiz
+              - generic [ref=e84]: 3 años · 2 padres vinculados
+          - link "V Valentina Soto 2 años · sin padres vinculados VINCULAR" [ref=e87] [cursor=pointer]:
+            - /url: /kids/valentina-soto
+            - generic [ref=e88]: V
+            - generic [ref=e89]:
+              - generic [ref=e90]: Valentina Soto
+              - generic [ref=e91]: 2 años · sin padres vinculados
+            - generic [ref=e92]: VINCULAR
+          - link "T Tomás Díaz 3 años · 1 padre vinculado LACTOSA" [ref=e93] [cursor=pointer]:
+            - /url: /kids/tomas-diaz
+            - generic [ref=e94]: T
+            - generic [ref=e95]:
+              - generic [ref=e96]: Tomás Díaz
+              - generic [ref=e97]: 3 años · 1 padre vinculado
+            - generic [ref=e98]: LACTOSA
+          - link "E Emma Castro 2 años · 1 padre vinculado" [ref=e99] [cursor=pointer]:
+            - /url: /kids/emma-castro
+            - generic [ref=e100]: E
+            - generic [ref=e101]:
+              - generic [ref=e102]: Emma Castro
+              - generic [ref=e103]: 2 años · 1 padre vinculado
+          - link "L Lucas Romero 3 años · 1 padre vinculado" [ref=e106] [cursor=pointer]:
+            - /url: /kids/lucas-romero
+            - generic [ref=e107]: L
+            - generic [ref=e108]:
+              - generic [ref=e109]: Lucas Romero
+              - generic [ref=e110]: 3 años · 1 padre vinculado
+          - link "O Olivia Vega 2 años · 1 padre vinculado" [ref=e113] [cursor=pointer]:
+            - /url: /kids/olivia-vega
+            - generic [ref=e114]: O
+            - generic [ref=e115]:
+              - generic [ref=e116]: Olivia Vega
+              - generic [ref=e117]: 2 años · 1 padre vinculado
+        - dialog "Agregar niño" [ref=e131]:
+          - generic [ref=e132]:
+            - generic [ref=e133]:
+              - button "Cancelar" [active] [ref=e134]
+              - heading "Agregar niño" [level=2] [ref=e135]
+              - button "Guardar" [ref=e136]
+            - generic [ref=e138]:
+              - generic [ref=e139]:
+                - generic [ref=e140]: NOMBRE COMPLETO
+                - textbox "NOMBRE COMPLETO" [required] [ref=e141]:
+                  - /placeholder: Ej. Martina López
+              - generic [ref=e142]:
+                - generic [ref=e143]:
+                  - generic [ref=e144]: FECHA DE NACIMIENTO
+                  - textbox "FECHA DE NACIMIENTO" [required] [ref=e145]:
+                    - /placeholder: dd/mm/aaaa
+                - generic [ref=e146]:
+                  - generic [ref=e147]: SALA
+                  - combobox "SALA" [required] [ref=e149]:
+                    - option "Seleccioná una sala" [selected]
+                    - option "Soles"
+                    - option "Lunas"
+                    - option "Estrellas"
+                    - option "Arcoíris"
+              - generic [ref=e150]:
+                - generic [ref=e151]: ALERGIAS (ETIQUETAS)
+                - textbox "ALERGIAS (ETIQUETAS)" [ref=e152]:
+                  - /placeholder: Ej. Maní, Lactosa
+              - generic [ref=e153]:
+                - generic [ref=e154]: NOTAS MÉDICAS
+                - textbox "NOTAS MÉDICAS" [ref=e155]:
+                  - /placeholder: Indicaciones, medicación, contactos…
+  - generic [ref=e122]:
+    - generic [ref=e123]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=e126]
+  - alert [ref=e130]
