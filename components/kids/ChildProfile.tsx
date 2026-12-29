@@ -1,5 +1,19 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import type { Child, ParentRelation, ParentStatus } from "@/app/_data_mock";
+import {
+  LinkParentDialog,
+  type LinkParentDraft,
+  type ParentRelationship,
+} from "@/components/kids/LinkParentDialog";
+
+const draftRelationshipLabels: Record<ParentRelationship, string> = {
+  mother: "Mamá",
+  father: "Papá",
+  guardian: "Tutor/a",
+};
 
 const relationLabels: Record<ParentRelation, string> = {
   mother: "Mamá",
@@ -26,9 +40,42 @@ const statusPresentation: Record<
 
 export function ChildProfile({ child }: { child: Child }) {
   const parentListId = `parents-${child.slug}`;
+  const [isLinkParentOpen, setIsLinkParentOpen] = useState(false);
+  const [sentInvite, setSentInvite] = useState<LinkParentDraft | null>(null);
+
+  function handleOpenLinkParent() {
+    setSentInvite(null);
+    setIsLinkParentOpen(true);
+  }
 
   return (
     <>
+      {sentInvite && (
+        <div
+          role="status"
+          className="mb-5 flex items-start justify-between gap-3 rounded-[16px] border border-[#9FB8EC] bg-[#E3ECFB] px-[18px] py-[15px]"
+        >
+          <div className="min-w-0">
+            <div className="text-[15px] font-extrabold text-[#3F5694]">
+              Invitación preparada para {sentInvite.name}
+            </div>
+            <p className="mt-[3px] text-[13.5px] text-[#3F5694]">
+              {sentInvite.email} · {draftRelationshipLabels[sentInvite.relationship]}
+            </p>
+            <p className="mt-[6px] text-[13px] font-bold leading-[1.45] text-[#3F5694]">
+              Esta invitación no se envía ni se guarda porque no hay base de datos.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSentInvite(null)}
+            className="flex-none rounded-[10px] bg-[#CCD8F4] px-3 py-[7px] text-[13px] font-extrabold text-[#4E72C8]"
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
+
       <Link
         href="/kids"
         className="mb-5 inline-flex text-[14px] font-bold"
@@ -201,8 +248,9 @@ export function ChildProfile({ child }: { child: Child }) {
                 })
               )}
 
-              <Link
-                href={`/kids/${child.slug}/link-parent`}
+              <button
+                type="button"
+                onClick={handleOpenLinkParent}
                 className="flex items-center gap-3 pt-2"
               >
                 <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full border-[1.5px] border-dashed border-[#D8CBBA] text-[#B0A290]">
@@ -222,11 +270,18 @@ export function ChildProfile({ child }: { child: Child }) {
                 <span className="text-[14.5px] font-extrabold text-[#C5503A]">
                   Vincular otro padre
                 </span>
-              </Link>
+              </button>
             </div>
           </div>
         </div>
       </div>
+
+      <LinkParentDialog
+        open={isLinkParentOpen}
+        onClose={() => setIsLinkParentOpen(false)}
+        onSend={(draft) => setSentInvite(draft)}
+        childName={child.name}
+      />
     </>
   );
 }
