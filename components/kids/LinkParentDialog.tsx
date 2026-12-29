@@ -32,6 +32,12 @@ type LinkParentDialogProps = {
   childName: string;
 };
 
+type FieldName = "name" | "email";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const FIELD_ORDER: FieldName[] = ["name", "email"];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const INVITE_CODE = "7K4P9";
 const INVITE_EXPIRY_LABEL = "Vence en 7 días";
 
@@ -51,24 +57,54 @@ const LABEL_CLASS =
   "mb-[8px] block text-[12px] font-extrabold tracking-[0.7px] text-[#94887B]";
 
 const INPUT_CLASS =
-  "w-full rounded-[14px] border border-[#EADFD0] bg-[#fff] px-[16px] py-[13px] text-[15px] text-[#3F362E] outline-none placeholder:text-[#B6A99B] focus:border-[#F2A78E]";
+  "w-full rounded-[14px] border bg-[#fff] px-[16px] py-[13px] text-[15px] text-[#3F362E] outline-none placeholder:text-[#B6A99B]";
+
+const ERROR_CLASS = "mt-[6px] text-[12px] font-bold text-[#D9583C]";
+
+function getInputClassName(hasError: boolean): string {
+  return `${INPUT_CLASS} ${
+    hasError ? "border-[#D9583C]" : "border-[#EADFD0] focus:border-[#F2A78E]"
+  }`;
+}
 
 function getFirstName(childName: string): string {
   return childName.trim().split(/\s+/)[0] ?? childName;
 }
 
+function validateForm(form: LinkParentForm): FieldErrors {
+  const nextErrors: FieldErrors = {};
+
+  if (!form.name.trim()) {
+    nextErrors.name = "Ingresá el nombre del padre o madre";
+  }
+
+  if (!form.email.trim()) {
+    nextErrors.email = "Ingresá el email";
+  } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+    nextErrors.email = "Ingresá un email válido";
+  }
+
+  return nextErrors;
+}
+
 export function LinkParentDialog({
   open,
   onClose,
+  onSend,
   childName,
 }: LinkParentDialogProps) {
   const [form, setForm] = useState<LinkParentForm>(INITIAL_FORM);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
 
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const nameId = `${baseId}-name`;
+  const nameErrorId = `${baseId}-name-error`;
   const emailId = `${baseId}-email`;
+  const emailErrorId = `${baseId}-email-error`;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -89,6 +125,16 @@ export function LinkParentDialog({
 
   function resetForm() {
     setForm(INITIAL_FORM);
+    setErrors({});
+  }
+
+  function clearFieldError(field: FieldName) {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   }
 
   function handleDismiss() {
@@ -107,8 +153,29 @@ export function LinkParentDialog({
     }
   }
 
+  function focusFirstError(field: FieldName) {
+    if (field === "name") nameInputRef.current?.focus();
+    else emailInputRef.current?.focus();
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const nextErrors = validateForm(form);
+    setErrors(nextErrors);
+
+    const firstInvalidField = FIELD_ORDER.find((field) => nextErrors[field]);
+    if (firstInvalidField) {
+      focusFirstError(firstInvalidField);
+      return;
+    }
+
+    onSend({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      relationship: form.relationship,
+    });
+    resetForm();
+    onClose();
   }
 
   return (
@@ -184,16 +251,25 @@ export function LinkParentDialog({
               </label>
               <input
                 id={nameId}
+                ref={nameInputRef}
                 type="text"
                 autoComplete="name"
                 placeholder="Ej. Diego Fernández"
                 aria-required="true"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? nameErrorId : undefined}
                 value={form.name}
-                onChange={(event) =>
-                  setForm((prev) => ({ ...prev, name: event.target.value }))
-                }
-                className={INPUT_CLASS}
+                onChange={(event) => {
+                  clearFieldError("name");
+                  setForm((prev) => ({ ...prev, name: event.target.value }));
+                }}
+                className={getInputClassName(Boolean(errors.name))}
               />
+              {errors.name && (
+                <p id={nameErrorId} className={ERROR_CLASS}>
+                  {errors.name}
+                </p>
+              )}
             </div>
 
             <div className="mb-[18px]">
@@ -202,16 +278,25 @@ export function LinkParentDialog({
               </label>
               <input
                 id={emailId}
+                ref={emailInputRef}
                 type="email"
                 autoComplete="email"
                 placeholder="correo@ejemplo.com"
                 aria-required="true"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? emailErrorId : undefined}
                 value={form.email}
-                onChange={(event) =>
-                  setForm((prev) => ({ ...prev, email: event.target.value }))
-                }
-                className={INPUT_CLASS}
+                onChange={(event) => {
+                  clearFieldError("email");
+                  setForm((prev) => ({ ...prev, email: event.target.value }));
+                }}
+                className={getInputClassName(Boolean(errors.email))}
               />
+              {errors.email && (
+                <p id={emailErrorId} className={ERROR_CLASS}>
+                  {errors.email}
+                </p>
+              )}
             </div>
 
             <fieldset className="mb-[20px] border-0 p-0">
