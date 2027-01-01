@@ -67,14 +67,24 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## MCPs
 
-- Screenshot y cualquier cosa relacionada a Playwright tienen que estar en la carpeta .playwright-mcp
-- Context7 Usaremos este MCP para traer la documentación actualizada del framework.
+- Playwright: screenshots y cualquier artefacto relacionado deben guardarse en `.playwright-mcp/` (configurado en `opencode.json`).
+- Context7: usar para obtener documentación actualizada de frameworks/librerías antes de escribir código o configuración dependiente de APIs.
+- Supabase: MCP disponible en el entorno (Code Mode, `tools.supabase`). Usarlo para inspeccionar esquema/datos, ejecutar SQL, revisar logs/advisors, migraciones y operaciones del proyecto. No exponer `service_role`/secret keys en cliente; preferir publishable/anon según corresponda y seguir las reglas de seguridad de Supabase.
+
+## Supabase
+
+- Este proyecto usa Supabase como backend (DB/Auth/Storage/etc.). La referencia de esquema objetivo está en `../07-DB-Schema` (ver `references.docs` en `opencode.json`); tratarla como referencia de diseño, no como estado garantizado de la base de datos.
+- Antes de trabajar con Supabase, cargar la skill `supabase`. Para cualquier cambio SQL/Postgres (tablas, columnas, tipos, migraciones, RLS, índices, funciones, triggers, queries), cargar también `supabase-postgres-best-practices`.
+- Antes de cambios de esquema, inspeccionar tablas/estructura actual y revisar advisors/logs cuando aplique. Nunca ejecutar comandos de SO desde SQL.
+- Aplicar prácticas de seguridad: RLS en tablas expuestas, políticas con modelo de acceso real, no usar `user_metadata` para autorización, cuidar vistas/funciones `SECURITY DEFINER`, y validar cambios con consultas/pruebas.
 
 ## Spec Driven Development - Skills
 
-- /spec Usaremos esta habilidad para crear las especificaciones.
-- /spec-impl Usaremos esta skill para hacer las implementaciones.
-- /spec-verify Agente verificador de criterios de aceptación de specs. Revisa cada check de los "Acceptance criteria", lo marca como aprobado/fallido, usa Context7 para validar recomendaciones de Next.js y Playwright MCP para verificar pantallas creadas. Agente a nivel de proyecto.
+- `/spec`: crear especificaciones (`.agents/skills/spec`).
+- `/spec-impl`: implementar especificaciones (`.agents/skills/spec-impl`).
+- `/spec-verify`: verificar criterios de aceptación de specs; marca checks aprobados/fallidos, usa Context7 para validar recomendaciones de Next.js y Playwright MCP para verificar pantallas (`.agents/skills/spec-verify`).
+- `supabase`: guía operativa para tareas de Supabase (CLI/MCP, migraciones, seguridad, debugging, docs). Instalada en `.agents/skills/supabase`.
+- `supabase-postgres-best-practices`: mejores prácticas de Postgres para diseño, SQL, RLS, performance y diagnóstico. Instalada en `.agents/skills/supabase-postgres-best-practices`.
 
 ## Verificación de specs
 
