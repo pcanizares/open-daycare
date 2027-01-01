@@ -4,6 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { CurrentUser, NavItem } from "@/app/_data_mock";
+import {
+  CreatePostDialog,
+  type CreatePostDraft,
+} from "./CreatePostDialog";
 import { Sidebar } from "./Sidebar";
 
 type AppShellProps = {
@@ -25,7 +29,21 @@ function getActiveHref(pathname: string, nav: NavItem[]): string | null {
 export function AppShell({ user, nav, children }: AppShellProps) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCreatePostDialogOpen, setIsCreatePostDialogOpen] = useState(false);
+  const [publishedDraft, setPublishedDraft] = useState<CreatePostDraft | null>(
+    null,
+  );
   const activeHref = getActiveHref(pathname, nav);
+
+  function handleOpenCreatePost() {
+    setPublishedDraft(null);
+    setIsCreatePostDialogOpen(true);
+  }
+
+  function handlePublishCreatePost(draft: CreatePostDraft) {
+    setPublishedDraft(draft);
+    setIsCreatePostDialogOpen(false);
+  }
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -41,7 +59,12 @@ export function AppShell({ user, nav, children }: AppShellProps) {
   return (
     <div className="flex min-h-screen bg-[#F6ECDF]">
       <aside className="sticky top-0 hidden h-screen w-[248px] flex-none border-r border-[#ECE0D0] lg:block">
-        <Sidebar user={user} nav={nav} activeHref={activeHref} />
+        <Sidebar
+          user={user}
+          nav={nav}
+          activeHref={activeHref}
+          onCreatePost={handleOpenCreatePost}
+        />
       </aside>
 
       <div className="min-w-0 flex-1">
@@ -93,7 +116,33 @@ export function AppShell({ user, nav, children }: AppShellProps) {
           </button>
         </div>
 
-        <main className="lg:h-screen lg:overflow-y-auto">{children}</main>
+        <main className="lg:h-screen lg:overflow-y-auto">
+          {publishedDraft && (
+            <div className="px-4 pt-4 sm:px-6 lg:px-10">
+              <div
+                role="status"
+                className="flex items-start justify-between gap-4 rounded-[16px] border border-[#DCEFE0] bg-[#F3FAF4] px-4 py-3"
+              >
+                <p className="m-0 text-[14px] leading-[1.5] text-[#4E6A53]">
+                  <span className="font-extrabold text-[#3E6A4A]">
+                    Publicación creada
+                  </span>{" "}
+                  para {publishedDraft.audienceLabel} ·{" "}
+                  {publishedDraft.categoryLabel}. Esta publicación no se guarda
+                  porque todavía no hay base de datos.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPublishedDraft(null)}
+                  className="flex-none text-[13px] font-extrabold text-[#5E7A63] hover:underline"
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
 
       {isMenuOpen && (
@@ -112,6 +161,7 @@ export function AppShell({ user, nav, children }: AppShellProps) {
               nav={nav}
               activeHref={activeHref}
               onNavigate={() => setIsMenuOpen(false)}
+              onCreatePost={handleOpenCreatePost}
             />
           </aside>
           <button
@@ -135,6 +185,12 @@ export function AppShell({ user, nav, children }: AppShellProps) {
           </button>
         </div>
       )}
+
+      <CreatePostDialog
+        open={isCreatePostDialogOpen}
+        onClose={() => setIsCreatePostDialogOpen(false)}
+        onPublish={handlePublishCreatePost}
+      />
     </div>
   );
 }

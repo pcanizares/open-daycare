@@ -334,3 +334,30 @@ export const roomsMock: RoomOption[] = [
   { id: "estrellas", name: "Estrellas" },
   { id: "arcoiris", name: "Arcoíris" },
 ];
+
+// UI-only categories for the new post dialog; they do not map to FeedPost["type"].
+export type PostCategory =
+  | "food"
+  | "nap"
+  | "activity"
+  | "achievement"
+  | "encouragement"
+  | "photo"
+  | "announcement";
+
+export type PostCategoryOption = {
+  id: PostCategory;
+  label: string;
+  bg: string;
+  fg: string;
+};
+
+export const postCategoriesMock: PostCategoryOption[] = [
+  { id: "food", label: "Comida", bg: "#9A7B1E", fg: "#fff" },
+  { id: "nap", label: "Siesta", bg: "#E7DCF6", fg: "#7B5FC0" },
+  { id: "activity", label: "Actividad", bg: "#2E89A6", fg: "#fff" },
+  { id: "achievement", label: "Logro", bg: "#CFEBD8", fg: "#3E9B6C" },
+  { id: "encouragement", label: "Ánimo", bg: "#F9D2DE", fg: "#C56486" },
+  { id: "photo", label: "Foto", bg: "#FBD8CC", fg: "#D9684A" },
+  { id: "announcement", label: "Anuncio", bg: "#CCD8F4", fg: "#4E72C8" },
+];

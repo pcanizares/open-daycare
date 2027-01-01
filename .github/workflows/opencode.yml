@@ -7,7 +7,6 @@ on:
     types: [created]
 
 permissions:
-  actions: write
   contents: write
   pull-requests: write
   issues: write
@@ -19,39 +18,43 @@ jobs:
       contains(github.event.comment.body, '/oc') ||
       contains(github.event.comment.body, '/opencode')
     runs-on: ubuntu-latest
+    env:
+      OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
 
-      # Workaround for dceoy/opencode-action@v1.2.1: its pinned installer digest
-      # is stale (upstream issue #193). Fetch the exact pinned commit and update
-      # only the v2 installer digest to the verified current SHA-256.
-      - name: Prepare OpenCode action with current installer digest
-        shell: bash
+      - name: Checkout PR branch
+        if: github.event.pull_request || github.event.issue.pull_request
         env:
-          ACTION_SHA: e48baab051be7eea31d8d031c3fe697e5e02d3b3
-          INSTALLER_SHA256: 46db1938207f40fa82c49e5c3ea55e774e3fc684eda4f0567a3e8b4ee036397b
-        run: |
-          set -euo pipefail
-          target="${GITHUB_WORKSPACE}/.github/actions/opencode-action"
-          rm -rf "$target"
-          mkdir -p "$target"
-          curl -fsSL "https://codeload.github.com/dceoy/opencode-action/tar.gz/${ACTION_SHA}" \
-            | tar -xz --strip-components=1 -C "$target"
-          installer="${target}/scripts/install-opencode.sh"
-          sed -i -E "s#(v2\) installer=https://opencode.ai/v2/install; digest=)[0-9a-f]+#\1${INSTALLER_SHA256}#" "$installer"
-          grep -F "digest=${INSTALLER_SHA256}" "$installer"
-          printf '\n.github/actions/opencode-action/\n' >> .git/info/exclude
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: gh pr checkout "$PR_NUMBER"
+
+      - name: Install OpenCode
+        run: npm install --global @opencode/cli
 
       - name: Run OpenCode
-        uses: ./.github/actions/opencode-action
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          model: opencode/big-pickle
-          use-github-token: true
-          mentions: /opencode,/oc
-          runtime: v2
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          prompt="$(printf '%s' "$COMMENT_BODY" | sed -E 's#^[[:space:]]*/(oc|opencode)[[:space:]]*##I')"
+          if [[ -z "$prompt" ]]; then
+            prompt="Respond to the latest comment in this thread and apply any requested changes."
+          fi
+          opencode run --standalone --model opencode/big-pickle --agent build "$prompt" > opencode-output.log 2>&1
+          sed -E $'s/\x1B\\[[0-9;?]*[ -/]*[@-~]//g' opencode-output.log > opencode-reply.txt
+          cat opencode-reply.txt
+          if [[ "$EVENT_NAME" == "pull_request_review_comment" ]]; then
+            jq -Rs '{body: .}' opencode-reply.txt | gh api --method POST "repos/$REPOSITORY/pulls/$PR_NUMBER/comments/$COMMENT_ID/replies" --input -
+          elif [[ -n "${ISSUE_NUMBER:-}" ]]; then
+            gh issue comment "$REPOSITORY" "$ISSUE_NUMBER" --body-file opencode-reply.txt
+          fi

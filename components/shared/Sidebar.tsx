@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import type { CurrentUser, NavItem } from "@/app/_data_mock";
 
@@ -6,6 +8,7 @@ type SidebarProps = {
   nav: NavItem[];
   activeHref: string | null;
   onNavigate?: () => void;
+  onCreatePost: () => void;
 };
 
 function NavIcon({ icon }: { icon: NavItem["icon"] }) {
@@ -56,6 +59,7 @@ export function Sidebar({
   nav,
   activeHref,
   onNavigate,
+  onCreatePost,
 }: SidebarProps) {
   return (
     <div className="flex h-full w-[248px] flex-none flex-col bg-[#FFFDF9] px-4 py-6">
@@ -87,9 +91,12 @@ export function Sidebar({
         </div>
       </Link>
 
-      <Link
-        href="/publicaciones/nueva"
-        onClick={onNavigate}
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          onCreatePost();
+        }}
         className="mb-[18px] flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-3 py-3 text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,.75)]"
       >
         <svg
@@ -105,7 +112,7 @@ export function Sidebar({
           <path d="M12 5v14M5 12h14" />
         </svg>
         <span className="text-white">Nueva publicación</span>
-      </Link>
+      </button>
 
       <nav className="flex flex-1 flex-col gap-1">
         {nav.map((item) => {
