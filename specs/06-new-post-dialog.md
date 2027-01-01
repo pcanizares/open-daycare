@@ -1,6 +1,6 @@
 # SPEC 06 — Modal para nueva publicación desde el menú lateral
 
-> **Estado:** Aprobada
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-29
 > **Objetivo:** Agregar un diálogo modal abierto desde el botón «Nueva publicación» del menú lateral, basado en `references/pantallas/crear-publicacion.dc.html`, con selección múltiple de niños o «Toda la sala», tipo y descripción validados y confirmación visual sin base de datos.
@@ -95,22 +95,38 @@ Nota previa al código: revisar `node_modules/next/dist/docs/` y Context7 sobre 
 
 ## Criterios de aceptación
 
-- [ ] El CTA «Nueva publicación» de `components/shared/Sidebar.tsx` es un `<button>` que abre el modal sin cambiar la URL y no queda ningún enlace a `/publicaciones/nueva` en la sidebar ni en el drawer móvil.
-- [ ] El modal reproduce `references/pantallas/crear-publicacion.dc.html`: tarjeta `max-w-[580px]` con fondo `#FBF4EC`, borde `#ECE0D0`, radio `24px`, header «Cancelar» / «Nueva publicación» / «Publicar» y los bloques «PARA», «TIPO», «DESCRIPCIÓN» y «FOTOS».
-- [ ] «PARA» muestra exactamente los 8 niños de `childrenMock` con su primer nombre y avatar circular de la plantilla, más el chip «Toda la sala», y arranca sin ninguna selección.
-- [ ] Se pueden seleccionar varios niños a la vez; al elegir «Toda la sala» se desmarcan todos los niños y al elegir un niño se desmarca «Toda la sala».
-- [ ] «TIPO» ofrece las 7 categorías con los colores de la plantilla, permite una sola selección, arranca sin selección y marca la elegida con el anillo de estado.
-- [ ] «DESCRIPCIÓN» arranca vacía con el placeholder `Contá cómo le fue hoy…` y «FOTOS» es decorativo, sin `<input type="file">` ni subida.
-- [ ] Pulsar «Publicar» sin destinatarios, sin tipo o sin descripción no cierra el modal, muestra un error inline bajo cada bloque faltante y enfoca el primer error.
-- [ ] Los errores inline desaparecen al corregir cada campo y la descripción inválida muestra borde `#D9583C`.
-- [ ] Publicar con al menos un destinatario, un tipo y una descripción no vacía cierra el modal, resetea el formulario y muestra un banner con el destinatario, el tipo y el aviso explícito de que no se guarda porque no hay base de datos.
-- [ ] El banner se cierra con «Cerrar» y no aparece al volver a abrir el modal; `feedMock.posts`, el feed y los accesos «Compartí un momento…» / «Editar» no se modifican.
-- [ ] «Cancelar», Escape y el clic en el backdrop cierran el modal sin banner y dejan el formulario limpio (sin selección, descripción vacía y sin errores).
-- [ ] El diálogo expone `aria-labelledby`, nombres accesibles para los grupos «PARA» y «TIPO», `aria-pressed` en los chips y `aria-invalid`/`aria-describedby` en los bloques con error.
-- [ ] El modal es legible y no genera scroll horizontal en 390px ni en 1280px, manteniendo `AppShell` y el acceso desde el drawer móvil.
-- [ ] No se agregó base de datos, API, server action, subida de fotos ni ruta `/publicaciones/nueva`.
-- [ ] Los identificadores de código están en inglés, los textos visibles en español, sin `any` ni supresiones de TypeScript, y las capturas de verificación quedan en `.playwright-mcp/`.
-- [ ] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+- [x] El CTA «Nueva publicación» de `components/shared/Sidebar.tsx` es un `<button>` que abre el modal sin cambiar la URL y no queda ningún enlace a `/publicaciones/nueva` en la sidebar ni en el drawer móvil.
+  > ✅ Verificado: `components/shared/Sidebar.tsx` línea 94-115 — `<button type="button">` con `onClick={() => { onNavigate?.(); onCreatePost(); }}`. No hay `<Link href="/publicaciones/nueva">` en Sidebar ni en el drawer (usa el mismo componente).
+- [x] El modal reproduce `references/pantallas/crear-publicacion.dc.html`: tarjeta `max-w-[580px]` con fondo `#FBF4EC`, borde `#ECE0D0`, radio `24px`, header «Cancelar» / «Nueva publicación» / «Publicar» y los bloques «PARA», «TIPO», «DESCRIPCIÓN» y «FOTOS».
+  > ✅ Verificado: `components/shared/CreatePostDialog.tsx` línea 225 — `className` con `max-w-[580px]`, `bg-[#FBF4EC]`, `border border-[#ECE0D0]`, `rounded-[24px]`. Header con Cancelar/Nueva publicación/Publicar (líneas 229-249). Bloques PARA/TIPO/DESCRIPCIÓN/FOTOS presentes. Playwright confirmó: max-width 580px, bg rgb(251,244,236), border-radius 24px en `.playwright-mcp/spec06-desktop-modal-open.png`.
+- [x] «PARA» muestra exactamente los 8 niños de `childrenMock` con su primer nombre y avatar circular de la plantilla, más el chip «Toda la sala», y arranca sin ninguna selección.
+  > ✅ Verificado: `components/shared/CreatePostDialog.tsx` líneas 261-290 — `childrenMock.map()` renderiza 8 chips con `child.name.split(" ")[0]` y avatar 26px (`child.avatarBg`/`child.avatarFg`). Chip «Toda la sala» en líneas 291-301. `INITIAL_FORM` (línea 41-46) arranca con `selectedChildSlugs: []` y `isWholeRoom: false`. Playwright verificó los 8 chips + «Toda la sala» visibles en `.playwright-mcp/spec06-desktop-modal-open.png`.
+- [x] Se pueden seleccionar varios niños a la vez; al elegir «Toda la sala» se desmarcan todos los niños y al elegir un niño se desmarca «Toda la sala».
+  > ✅ Verificado: `components/shared/CreatePostDialog.tsx` — `handleToggleWholeRoom` (línea 150-157) establece `isWholeRoom: true` y `selectedChildSlugs: []`. `handleToggleChild` (línea 159-171) establece `isWholeRoom: false` y toggla el child. `selectedChildSlugs` es un array que permite múltiples selecciones.
+- [x] «TIPO» ofrece las 7 categorías con los colores de la plantilla, permite una sola selección, arranca sin selección y marca la elegida con el anillo de estado.
+  > ✅ Verificado: `app/_data_mock.ts` líneas 355-362 — `postCategoriesMock` con 7 categorías y colores exactos (Comida #9A7B1E/#fff, Siesta #E7DCF6/#7B5FC0, Actividad #2E89A6/#fff, Logro #CFEBD8/#3E9B6C, Ánimo #F9D2DE/#C56486, Foto #FBD8CC/#D9684A, Anuncio #CCD8F4/#4E72C8). `CreatePostDialog.tsx` líneas 317-337 — cada categoría como chip con `style={{ backgroundColor: option.bg, color: option.fg }}`, `aria-pressed` para selección, anillo `ring-[2px] ring-[#3F362E]` cuando está seleccionada. `form.category` inicia en `null`.
+- [x] «DESCRIPCIÓN» arranca vacía con el placeholder `Contá cómo le fue hoy…` y «FOTOS» es decorativo, sin `<input type="file">` ni subida.
+  > ✅ Verificado: `CreatePostDialog.tsx` línea 45 — `description: ""` inicial. Línea 361 — `placeholder="Contá cómo le fue hoy…"`. Líneas 379-414 — bloque FOTOS con dos tiles 96×96, `aria-hidden="true"`, sin `<input type="file">`. Playwright confirmó 0 inputs de tipo file y textarea vacío en `.playwright-mcp/spec06-desktop-modal-open.png`.
+- [x] Pulsar «Publicar» sin destinatarios, sin tipo o sin descripción no cierra el modal, muestra un error inline bajo cada bloque faltante y enfoca el primer error.
+  > ✅ Verificado: `CreatePostDialog.tsx` líneas 187-217 — `handleSubmit` valida con `validateForm`, establece errores, encuentra el primer campo inválido con `FIELD_ORDER`, llama `focusFirstError()` y retorna temprano (no cierra el modal ni llama `onPublish`). Playwright confirmó: 3 errores visibles, modal sigue abierto, primer chip (Mateo) enfocado en `.playwright-mcp/spec06-desktop-validation-errors.png`.
+- [x] Los errores inline desaparecen al corregir cada campo y la descripción inválida muestra borde `#D9583C`.
+  > ✅ Verificado: `CreatePostDialog.tsx` — `clearFieldError` se llama en `handleToggleWholeRoom` (línea 151), `handleToggleChild` (línea 160), `handleSelectCategory` (línea 174), y en `onChange` del textarea (línea 355). Línea 366-369 — `border-[#D9583C]` cuando `errors.description`. Playwright confirmó que los errores desaparecen tras corregir cada campo en `.playwright-mcp/spec06-desktop-validation-errors.png`.
+- [x] Publicar con al menos un destinatario, un tipo y una descripción no vacía cierra el modal, resetea el formulario y muestra un banner con el destinatario, el tipo y el aviso explícito de que no se guarda porque no hay base de datos.
+  > ✅ Verificado: `CreatePostDialog.tsx` líneas 210-216 — `onPublish({audienceLabel, categoryLabel, description})`, luego `resetForm()` y `onClose()`. `AppShell.tsx` líneas 43-46 — `handlePublishCreatePost` establece `publishedDraft` y cierra el diálogo. Línea 126-132 — banner muestra `publishedDraft.audienceLabel`, `publishedDraft.categoryLabel` y el texto «Esta publicación no se guarda porque todavía no hay base de datos». Playwright confirmó en `.playwright-mcp/spec06-desktop-banner.png`.
+- [x] El banner se cierra con «Cerrar» y no aparece al volver a abrir el modal; `feedMock.posts`, el feed y los accesos «Compartí un momento…» / «Editar» no se modifican.
+  > ✅ Verificado: `AppShell.tsx` línea 136 — botón «Cerrar» llama `setPublishedDraft(null)`. Línea 39 — `handleOpenCreatePost` establece `setPublishedDraft(null)` antes de abrir. `feedMock` en `app/_data_mock.ts` sin cambios (posts, editHref a `/publicaciones/nueva` intactos). Playwright confirmó en `.playwright-mcp/spec06-desktop-banner.png`.
+- [x] «Cancelar», Escape y el clic en el backdrop cierran el modal sin banner y dejan el formulario limpio (sin selección, descripción vacía y sin errores).
+  > ✅ Verificado: `CreatePostDialog.tsx` — `handleCancel` (línea 139-142) via `onCancel={handleCancel}` (Escape y backdrop nativo del `<dialog>`), `handleDialogClick` (línea 144-148) para clic en backdrop, ambos llaman `handleDismiss()` → `resetForm()` + `onClose()`. Playwright confirmó Escape y backdrop clic cierran el modal en `.playwright-mcp/spec06-mobile-close.png`.
+- [x] El diálogo expone `aria-labelledby`, nombres accesibles para los grupos «PARA» y «TIPO», `aria-pressed` en los chips y `aria-invalid`/`aria-describedby` en los bloques con error.
+  > ✅ Verificado: `CreatePostDialog.tsx` — `aria-labelledby={titleId}` en `<dialog>` (línea 222). Fieldsets con `<legend>` PARA/TIPO proporcionan nombres accesibles (líneas 253, 309). `aria-pressed` en cada chip (líneas 271, 293, 325). `aria-invalid`/`aria-describedby` en fieldsets y textarea (líneas 255-256, 311-312, 362-364).
+- [x] El modal es legible y no genera scroll horizontal en 390px ni en 1280px, manteniendo `AppShell` y el acceso desde el drawer móvil.
+  > ✅ Verificado: `CreatePostDialog.tsx` línea 225 — `w-[calc(100%-32px)]`, `max-w-[580px]`, `max-h-[calc(100dvh-32px)] overflow-y-auto`. Chips con `flex flex-wrap gap-[9px]`. Playwright verificó `document.body.scrollWidth <= document.body.clientWidth` en 390px y 1280px (`.playwright-mcp/spec06-mobile-modal-open.png`, `spec06-desktop-modal-open.png`). Drawer móvil abre el modal y se cierra antes de mostrarlo.
+- [x] No se agregó base de datos, API, server action, subida de fotos ni ruta `/publicaciones/nueva`.
+  > ✅ Verificado: No hay nuevas rutas de API, server actions, `fetch`, localStorage, IndexedDB ni ruta `/publicaciones/nueva`. `npm run build` completó sin errores. `editHref` de `FeedPost` sigue apuntando a `/publicaciones/nueva` sin cambios en `app/_data_mock.ts`.
+- [x] Los identificadores de código están en inglés, los textos visibles en español, sin `any` ni supresiones de TypeScript, y las capturas de verificación quedan en `.playwright-mcp/`.
+  > ✅ Verificado: Identificadores en inglés (`selectedChildSlugs`, `isWholeRoom`, `handleSubmit`, etc.), textos visibles en español («Nueva publicación», «PARA», «Cancelar», etc.). No hay `any` ni `@ts-ignore`/`ts-expect-error` en `CreatePostDialog.tsx`, `Sidebar.tsx` ni `AppShell.tsx`. Capturas en `.playwright-mcp/`: `spec06-desktop-modal-open.png`, `spec06-desktop-banner.png`, `spec06-mobile-modal-open.png`, `spec06-mobile-close.png`.
+- [x] `npx tsc --noEmit`, `npm run lint` y `npm run build` pasan sin errores nuevos.
+  > ✅ Verificado: `npx tsc --noEmit` pasó sin errores (exit code 0). `npm run lint` pasó con 0 errores (4 warnings pre-existing en `.github/modernize/`, no relacionados). `npm run build` completó exitosamente (Next.js 16.5.3 Turbopack, 9.0s, todas las rutas generadas).
 
 ## Decisiones
 
