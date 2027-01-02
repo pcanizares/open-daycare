@@ -75,6 +75,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - Este proyecto usa Supabase como backend (DB/Auth/Storage/etc.). La referencia de esquema objetivo está en `../07-DB-Schema` (ver `references.docs` en `opencode.json`); tratarla como referencia de diseño, no como estado garantizado de la base de datos.
 - Antes de trabajar con Supabase, cargar la skill `supabase`. Para cualquier cambio SQL/Postgres (tablas, columnas, tipos, migraciones, RLS, índices, funciones, triggers, queries), cargar también `supabase-postgres-best-practices`.
+- **Migraciones obligatorias:** cada vez que se manipule la base de datos (crear/alterar/eliminar tablas, columnas, tipos, índices, constraints, policies, funciones, triggers, vistas, seeds/datos, etc.), hacerlo mediante una migración versionada. Aplicar el cambio con MCP `apply_migration` (nombre descriptivo) y guardar una copia local en `supabase/migrations/<version>_<name>.sql` con el mismo contenido/orden. No hacer cambios de esquema o datos con SQL ad-hoc sin migración. Mantener alineados el historial remoto de Supabase y los archivos locales.
 - Antes de cambios de esquema, inspeccionar tablas/estructura actual y revisar advisors/logs cuando aplique. Nunca ejecutar comandos de SO desde SQL.
 - Aplicar prácticas de seguridad: RLS en tablas expuestas, políticas con modelo de acceso real, no usar `user_metadata` para autorización, cuidar vistas/funciones `SECURITY DEFINER`, y validar cambios con consultas/pruebas.
 
