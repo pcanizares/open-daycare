@@ -61,7 +61,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ## Repo-specific notes
 
 - `next.config.ts` enables `experimental.agentFeedback`, `cacheComponents`, and `partialPrefetching`; account for these when changing routing/data-fetching behavior.
-- Spec workflow skills live in `.agents/skills/spec` and `.agents/skills/spec-impl`; specs go in `specs/` (none yet). Follow the skill/config rules before creating or implementing specs.
+- Spec workflow skills live in `.agents/skills/spec` and `.agents/skills/spec-impl`; specs go in `specs/`. Any spec related to the database (schema, migrations, RLS, SQL functions, seeds, etc.) must be created in `specs/database/`. Follow the skill/config rules before creating or implementing specs.
 - Playwright MCP is configured in `opencode.json` (`npx @playwright/mcp@latest`). Store Playwright screenshots/artifacts in `.playwright-mcp/` (gitignored).
 - Use Context7 for up-to-date Next.js/framework/library docs before writing library-specific code or API/config guidance.
 
